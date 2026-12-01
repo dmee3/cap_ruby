@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_10_12_120000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_01_120000) do
   create_table "activities", force: :cascade do |t|
     t.integer "user_id"
     t.string "description"
@@ -20,20 +20,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_10_12_120000) do
     t.integer "created_by_id"
     t.string "activity_type"
     t.index ["user_id"], name: "index_activities_on_user_id"
-  end
-
-  create_table "bot_points", force: :cascade do |t|
-    t.string "name"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.integer "score", default: 0
-    t.string "reason"
-  end
-
-  create_table "bot_sayings", force: :cascade do |t|
-    t.string "saying"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
   end
 
   create_table "calendar_donations", force: :cascade do |t|

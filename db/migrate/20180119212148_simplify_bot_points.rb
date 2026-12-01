@@ -2,8 +2,8 @@
 
 class SimplifyBotPoints < ActiveRecord::Migration[5.1]
   def change
-    BotPointEntry.delete_all
-    BotPoint.delete_all
+    execute 'DELETE FROM bot_point_entries'
+    execute 'DELETE FROM bot_points'
 
     drop_table :bot_point_entries
 
