@@ -76,6 +76,8 @@ class DashboardUtilities
           id: m.id,
           name: m.full_name,
           section: [m.ensemble_for(season_id), m.section_for(season_id)].compact.join(' / '),
+          ensemble: m.ensemble_for(season_id),
+          instrument: m.section_for(season_id),
           paid_cents: m.amount_paid_for(season_id),
           season_total_cents: schedule&.entries&.sum(&:amount).to_i,
           past_due_cents: (past_due * 100).round

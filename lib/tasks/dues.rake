@@ -13,7 +13,7 @@ namespace :dues do
 
     # Jobs have no current season; the latest one is the one collecting dues.
     season = Season.order(:year).last
-    External::SlackWebhook.post(ENV.fetch('SLACK_DUES_WEBHOOK_URL', nil), DuesSlackReport.payload(season, on: today))
+    External::SlackWebhook.post(ENV.fetch('SLACK_DUES_WEBHOOK_URL', nil), DuesSlackReport.payload(season))
     Rails.logger.info("[DUES SLACK] Posted the #{season.year} dues update")
   rescue StandardError => e
     Rails.logger.error("[DUES SLACK] #{e.class}: #{e.message}")
