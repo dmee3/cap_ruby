@@ -1,87 +1,87 @@
 # frozen_string_literal: true
 
 # The twice-weekly dues update for the admins' Slack channel: where each
-# ensemble stands against its schedules, what's been entered since the last
-# update, and who is behind.
+# ensemble stands against its schedules, and who is behind in each.
 class DuesSlackReport
-  POST_DAYS = %i[monday thursday].freeze
-  BEHIND_LIST_LIMIT = 25
+  # Slack rejects the whole post if any section's text runs past 3,000
+  # characters, so a long behind list is cut short with a count instead.
+  SECTION_LIMIT = 2_900
+  # What the admins call the ensembles; the database keeps the long names.
+  ENSEMBLE_NAMES = { 'World' => 'CCW' }.freeze
 
   def self.post_day?(date)
-    POST_DAYS.any? { |day| date.public_send(:"#{day}?") }
+    date.monday? || date.thursday?
   end
 
-  def self.payload(season, on: Date.current)
-    new(season, on).payload
+  def self.payload(season)
+    new(season).payload
   end
 
-  def initialize(season, on)
+  def initialize(season)
     @season = season
-    @on = on
+    @rows = DuesBreakdown.call(season.id)
   end
 
   def payload
+    title = "Dues update · #{Date.current.strftime('%a %b %-d')}"
     {
-      text: "Dues update for #{@on.strftime('%a %b %-d')}",
+      text: title,
       blocks: [
-        { type: 'header', text: { type: 'plain_text', text: "Dues update · #{@on.strftime('%a %b %-d')}" } },
-        section(overview),
-        section(new_payments),
-        section(behind),
+        { type: 'header', text: { type: 'plain_text', text: title } },
+        { **mrkdwn_section(season_line), fields: @rows.map { |r| { type: 'mrkdwn', text: ensemble_stats(r) } } },
+        *behind_sections.flat_map { |s| [{ type: 'divider' }, s] },
+        { type: 'divider' },
         { type: 'context', elements: [{ type: 'mrkdwn', text: "<#{dashboard_url}|Open the admin dashboard>" }] }
       ]
     }
   end
 
-  # Monday covers Thursday onward, Thursday covers Monday onward. Counted by
-  # when a payment was entered, not its date_paid, so a Venmo payment keyed in
-  # days late still shows up once instead of landing in a window already posted.
-  def since
-    (1..7).map { |n| @on - n }.find { |d| self.class.post_day?(d) }
-  end
-
   private
 
-  def section(text)
+  def mrkdwn_section(text)
     { type: 'section', text: { type: 'mrkdwn', text: text } }
   end
 
-  def overview
-    rows = DuesBreakdown.call(@season.id, on: @on)
-    lines = rows.map do |r|
-      "*#{r[:ensemble]}* (#{r[:member_count]}): #{money(r[:collected_cents])} collected of " \
-        "#{money(r[:due_cents])} due · #{r[:behind_count]} behind (#{money(r[:behind_cents])}) · " \
-        "#{r[:ahead_count]} ahead (#{money(r[:ahead_cents])})"
-    end
-    total_collected = rows.sum { |r| r[:collected_cents] }
-    total_due = rows.sum { |r| r[:due_cents] }
-    ["*#{@season.year} season:* #{money(total_collected)} collected of #{money(total_due)} due to date",
-     *lines].join("\n")
+  def season_line
+    collected = @rows.sum { |r| r[:collected_cents] }
+    due = @rows.sum { |r| r[:due_cents] }
+    "*#{@season.year} season:* #{money(collected)} collected of #{money(due)} due to date"
   end
 
-  def new_payments
-    payments = Payment.for_season(@season.id)
-                      .includes(:user, :payment_type)
-                      .where(created_at: since.beginning_of_day...@on.beginning_of_day)
-                      .order(:created_at)
-    return "*Payments entered since #{since.strftime('%a %-m/%-d')}:* none" if payments.empty?
-
-    lines = payments.map do |p|
-      "• #{p.user.full_name} · #{money(p.amount)} #{p.payment_type.name} (paid #{p.date_paid.strftime('%-m/%-d')})"
-    end
-    ["*Payments entered since #{since.strftime('%a %-m/%-d')}:* #{payments.size} for #{money(payments.sum(&:amount))}",
-     *lines].join("\n")
+  def ensemble_stats(row)
+    <<~TEXT.chomp
+      *#{ensemble_name(row[:ensemble])}* · #{row[:member_count]} #{'member'.pluralize(row[:member_count])}
+      #{money(row[:collected_cents])} of #{money(row[:due_cents])} due
+      :red_circle: #{row[:behind_count]} behind · #{money(row[:behind_cents])}
+      :large_green_circle: #{row[:ahead_count]} ahead · #{money(row[:ahead_cents])}
+    TEXT
   end
 
-  def behind
-    members = DashboardUtilities.behind_members(@season.id).sort_by { |m| -m[:past_due_cents] }
-    return '*Behind on dues:* nobody' if members.empty?
+  # One section per ensemble with anyone behind, in the same order as the stats.
+  def behind_sections
+    members = DashboardUtilities.behind_members(@season.id)
+    return [mrkdwn_section('*Nobody is behind on dues* :tada:')] if members.empty?
 
-    lines = members.first(BEHIND_LIST_LIMIT).map do |m|
-      "• #{m[:name]}#{" (#{m[:section]})" if m[:section].present?} · #{money(m[:past_due_cents])} past due"
+    by_ensemble = members.group_by { |m| m[:ensemble] || DuesBreakdown::NO_ENSEMBLE }
+    @rows.filter_map do |row|
+      group = by_ensemble[row[:ensemble]]
+      group && mrkdwn_section(behind_list(row[:ensemble], group.sort_by { |m| -m[:past_due_cents] }))
     end
-    lines << "…and #{members.size - BEHIND_LIST_LIMIT} more" if members.size > BEHIND_LIST_LIMIT
-    ["*Behind on dues:* #{members.size}", *lines].join("\n")
+  end
+
+  def behind_list(ensemble, members)
+    text = ":red_circle: *#{ensemble_name(ensemble)} behind (#{members.size})*"
+    members.each_with_index do |m, i|
+      line = "\n• #{money(m[:past_due_cents])} · #{m[:name]}#{" (#{m[:instrument]})" if m[:instrument].present?}"
+      return "#{text}\n…and #{members.size - i} more" if text.length + line.length > SECTION_LIMIT
+
+      text += line
+    end
+    text
+  end
+
+  def ensemble_name(name)
+    ENSEMBLE_NAMES.fetch(name, name)
   end
 
   def money(cents)

@@ -4,43 +4,50 @@ require 'rails_helper'
 
 RSpec.describe DuesSlackReport do
   let(:season) { create(:season, year: '2027') }
-  let(:monday) { Date.new(2026, 11, 30) }
-  let(:payment_type) { create(:payment_type, name: 'Venmo') }
+  let(:payment_type) { create(:payment_type) }
 
-  def member(first_name)
-    create(:user, first_name: first_name, last_name: 'Test').tap do |u|
-      create(:seasons_user, user: u, season: season, role: 'member', ensemble: 'World', section: 'Snare')
+  def member(first_name, ensemble: 'World', last_name: 'Test')
+    create(:user, first_name: first_name, last_name: last_name).tap do |u|
+      create(:seasons_user, user: u, season: season, role: 'member', ensemble: ensemble, section: 'Snare')
       create(:payment_schedule, user: u, season: season).tap do |s|
-        create(:payment_schedule_entry, payment_schedule: s, pay_date: monday - 30, amount: 50_000)
+        create(:payment_schedule_entry, payment_schedule: s, pay_date: Date.current - 30, amount: 50_000)
       end
     end
   end
 
-  def text(on: monday)
-    described_class.payload(season, on: on)[:blocks].filter_map { |b| b.dig(:text, :text) }.join("\n")
+  def texts
+    described_class.payload(season)[:blocks].flat_map { |b| [b.dig(:text, :text), *b[:fields]&.pluck(:text)] }.compact
   end
 
   it 'posts only on Mondays and Thursdays' do
-    days = (monday...(monday + 7)).select { |d| described_class.post_day?(d) }
-    expect(days.map(&:wday)).to eq([1, 4])
+    week = Date.new(2026, 11, 30)...Date.new(2026, 12, 7)
+    expect(week.select { |d| described_class.post_day?(d) }.map(&:wday)).to eq([1, 4])
   end
 
-  it 'lists payments entered since the previous post day, by entry time rather than date paid' do
-    payer = member('Keyed')
-    create(:payment, user: payer, season: season, payment_type: payment_type, amount: 12_500,
-                     date_paid: monday - 20, created_at: monday.prev_day.noon)
-    create(:payment, user: payer, season: season, payment_type: payment_type, amount: 9_900,
-                     date_paid: monday - 5, created_at: (monday - 5).noon)
+  it 'calls World CCW and leaves other ensembles as they are' do
+    member('Wendy')
+    member('Cass', ensemble: 'CC2')
 
-    expect(text).to include('since Thu 11/26:* 1 for $125', 'Keyed Test · $125 Venmo (paid 11/10)')
-    expect(text).not_to include('$99')
+    expect(texts.join("\n")).to include('*CCW* · 1 member', '*CC2* · 1 member', ':red_circle: *CCW behind (1)*',
+                                        ':red_circle: *CC2 behind (1)*')
+    expect(texts.join("\n")).not_to include('World')
   end
 
-  it 'lists who is behind, most owed first' do
+  it "lists each ensemble's behind members under it, most owed first" do
     member('Owes')
     create(:payment, user: member('Partial'), season: season, payment_type: payment_type, amount: 40_000,
-                     date_paid: monday - 30)
+                     date_paid: Date.current - 30)
+    member('Other', ensemble: 'CC2')
 
-    expect(text).to match(%r{Behind on dues:\* 2\n• Owes Test \(World / Snare\) · \$500 past due\n• Partial Test})
+    expect(texts).to include(":red_circle: *CCW behind (2)*\n• $500 · Owes Test (Snare)\n• $100 · Partial Test (Snare)",
+                             ":red_circle: *CC2 behind (1)*\n• $500 · Other Test (Snare)")
+  end
+
+  it 'cuts a behind list short before Slack would reject the section' do
+    60.times { |i| member("Member#{i}", last_name: 'Withaverylonglastnamethatgoesonandonforever') }
+
+    list = texts.find { |t| t.start_with?(':red_circle: *CCW behind (60)*') }
+    expect(list.length).to be <= 3_000
+    expect(list).to match(/…and \d+ more\z/)
   end
 end
