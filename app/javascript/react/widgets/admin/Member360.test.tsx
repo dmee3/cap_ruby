@@ -245,7 +245,8 @@ describe('Member360', () => {
               date_range_label: 'Fri 3/20',
               time_range_label: '6:30–9:30 PM',
               status: 'Pending',
-              relative_subline: 'Closing shift · submitted 2 days ago',
+              relative_subline: 'submitted 2 days ago',
+              reason: 'Closing shift',
             },
           ],
         }}
@@ -253,7 +254,8 @@ describe('Member360', () => {
       />,
     )
     expect(screen.getByText(/Fri 3\/20/)).toBeInTheDocument()
-    expect(screen.getByText('Closing shift · submitted 2 days ago')).toBeInTheDocument()
+    expect(screen.getByText('submitted 2 days ago')).toBeInTheDocument()
+    expect(screen.getByText('Closing shift')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /approve|deny/i })).not.toBeInTheDocument()
     // Regression: this row's className used to drop py-3, leaving rows
     // crammed against their dividers with no vertical breathing room.

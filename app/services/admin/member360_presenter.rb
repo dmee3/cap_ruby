@@ -65,13 +65,12 @@ module Admin
         "#{number}#{suffix}"
       end
 
-      # The canvas joins the reason and the relative time into one caption
-      # line rather than stacking them.
+      # ConflictPresenter only shows members the reason on a few rows; an admin
+      # looking at one person wants every reason, untruncated.
       def conflict_rows(user, season_id)
         conflicts = user.conflicts.for_season(season_id).includes(:conflict_status).sort_by(&:start_date)
-        ConflictPresenter.rows_for(conflicts).map do |row|
-          subline = [row[:reason], row[:relative_subline]].compact.reject(&:empty?).join(' · ')
-          row.merge(relative_subline: subline).except(:reason)
+        ConflictPresenter.rows_for(conflicts).zip(conflicts).map do |row, conflict|
+          row.merge(reason: conflict.reason.presence).compact
         end
       end
 
