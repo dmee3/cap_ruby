@@ -50,6 +50,7 @@ type ConflictRow = {
   time_range_label?: string
   status: StatusValue
   relative_subline: string
+  reason?: string
 }
 
 export type Member360Data = {
@@ -422,6 +423,7 @@ const Member360 = ({ data, csrfToken }: { data: Member360Data; csrfToken: string
                     timeRangeLabel={c.time_range_label}
                     status={c.status}
                     relativeSubline={c.relative_subline}
+                    reason={c.reason}
                   />
                 ))}
               </div>

@@ -60,14 +60,13 @@ RSpec.describe Admin::Member360Presenter do
     expect(row[:restore_href]).to eq("/admin/payments/restore/#{payment.id}")
   end
 
-  it 'joins the conflict reason and relative time into one subline' do
-    status = create(:conflict_status, name: 'Pending')
+  it 'shows the full reason on every conflict, not just the ones members see it on' do
+    status = create(:conflict_status, name: 'Approved')
+    reason = "Closing shift at work, #{'and then some ' * 10}"
     create(:conflict, user: user, season: season, conflict_status: status,
-                      start_date: 5.days.from_now, end_date: 6.days.from_now, reason: 'Closing shift')
+                      start_date: 5.days.from_now, end_date: 6.days.from_now, reason: reason)
 
-    row = present[:conflict_rows].first
-    expect(row[:relative_subline]).to match(/Closing shift · in 5 days/)
-    expect(row).not_to have_key(:reason)
+    expect(present[:conflict_rows].first[:reason]).to eq(reason)
   end
 
   it 'uses PaymentService.member_dues_summary for dues (state, cents)' do
