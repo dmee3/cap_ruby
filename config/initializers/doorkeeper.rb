@@ -21,7 +21,7 @@ Doorkeeper.configure do
   pkce_code_challenge_methods %w[S256]
 
   # McpController re-checks the person's role on every call, so these only bound
-  # how long a leaked token is useful.
+  # how long a leaked token is useful. Oauth::TokensController limits the refresh token.
   access_token_expires_in 1.hour
   use_refresh_token
   hash_token_secrets

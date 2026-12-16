@@ -108,6 +108,14 @@ RSpec.describe 'MCP server', type: :request do
       expect(report['events']).to be_empty
     end
 
+    it 'says which seasons it covers, so an unseen season does not read as nobody absent' do
+      other = create(:season, year: '2028')
+      create(:seasons_user, user: coordinator, season: other, role: 'member')
+      conflict_for('Theirs', season: other)
+
+      expect(report).to include('conflicts' => [], 'seasons' => ['2027'])
+    end
+
     {
       'too long' => { to: '2027-01-30' },
       'backwards' => { to: '2027-01-15' },

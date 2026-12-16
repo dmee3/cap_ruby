@@ -26,11 +26,19 @@ class AgentConflicts
       time_zone: Time.zone.tzinfo.name,
       note: NOTE,
       conflicts: conflicts.filter_map { |conflict| conflict_json(conflict) },
-      events: overlapping(Event).map { |event| event_json(event) }
+      events: overlapping(Event).map { |event| event_json(event) },
+      **season_limit
     }.as_json
   end
 
   private
+
+  # Without this, a season the person can't see looks like one where nobody is absent.
+  def season_limit
+    return {} if @season_ids.nil?
+
+    { seasons: Season.where(id: @season_ids).order(:year).pluck(:year) }
+  end
 
   def conflicts
     overlapping(Conflict).includes(:conflict_status, user: :seasons_users)
