@@ -1,0 +1,24 @@
+{
+  "eyebrow": "Friday – Saturday, January 1–2",
+  "title": "Weekend Rehearsal Schedule",
+  "info": { "location": "Venue name", "address": ["Building", "123 Street", "City, OH 00000"], "showers": "Where", "housing": "Where" },
+  "days": [
+    {
+      "name": "Friday", "date": "January 1", "split": false, "start": "19:45",
+      "reminder": "This is a <b>dues weekend</b> for anyone on the <b>default payment schedule</b>.",
+      "open": { "title": "Building opens, set up equipment", "from": "19:45", "to": "20:15" },
+      "dismiss": { "title": "Dismiss", "time": "23:00" },
+      "blocks": [{ "title": "Evening Block", "from": "20:15", "to": "23:00", "where": { "world": "Calumet Center", "cc2": "Calumet Center" } }]
+    },
+    {
+      "name": "Saturday", "date": "January 2", "start": "8:00",
+      "open": { "title": "Building opens, set up equipment", "from": "8:30", "to": "9:00" },
+      "dismiss": { "title": "Clean / Dismiss", "time": "17:00" },
+      "blocks": [
+        { "title": "Morning Block", "from": "9:00", "to": "12:30", "where": { "batve": "Exhibit Hall & Calumet Center", "fe": "Calumet Center", "cc2": "Calumet Center" } },
+        { "title": "Lunch", "type": "meal", "from": "12:30", "to": "13:45", "where": { "all": "" } },
+        { "title": "Afternoon Block", "from": "13:45", "to": "17:00", "where": { "world": "Exhibit Hall", "cc2": "Calumet Center" } }
+      ]
+    }
+  ]
+}
