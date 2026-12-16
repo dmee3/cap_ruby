@@ -19,9 +19,11 @@ RSpec.describe DuesSlackReport do
     described_class.payload(season)[:blocks].flat_map { |b| [b.dig(:text, :text), *b[:fields]&.pluck(:text)] }.compact
   end
 
-  it 'posts only on Mondays and Thursdays' do
+  it 'posts only on Tuesday evenings and Thursday mornings' do
     week = Date.new(2026, 11, 30)...Date.new(2026, 12, 7)
-    expect(week.select { |d| described_class.post_day?(d) }.map(&:wday)).to eq([1, 4])
+    runs = week.flat_map { |d| [d.in_time_zone.change(hour: 9), d.in_time_zone.change(hour: 17)] }
+    posts = runs.select { |t| described_class.post_time?(t) }
+    expect(posts.map { |t| [t.wday, t.hour] }).to eq([[2, 17], [4, 9]])
   end
 
   it 'calls World CCW and leaves other ensembles as they are' do
