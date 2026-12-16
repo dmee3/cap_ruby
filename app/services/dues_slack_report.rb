@@ -9,8 +9,11 @@ class DuesSlackReport
   # What the admins call the ensembles; the database keeps the long names.
   ENSEMBLE_NAMES = { 'World' => 'CCW' }.freeze
 
-  def self.post_day?(date)
-    date.monday? || date.thursday?
+  # Tuesday's update goes out in the evening, after the Monday-night payment
+  # entry, and Thursday's in the morning. Heroku Scheduler runs the task once in
+  # the morning and once in the evening, and each run posts only in its own slot.
+  def self.post_time?(time)
+    (time.tuesday? && time.hour >= 12) || (time.thursday? && time.hour < 12)
   end
 
   def self.payload(season)

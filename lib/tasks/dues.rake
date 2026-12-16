@@ -1,13 +1,14 @@
 # frozen_string_literal: true
 
 namespace :dues do
-  # Heroku Scheduler only runs daily, so this is scheduled every morning and
-  # does nothing except on the post days. FORCE=1 posts regardless.
-  desc 'Post the dues update to Slack (Mondays and Thursdays)'
+  # Heroku Scheduler only runs daily, so this is scheduled every morning (9 AM
+  # Eastern, for Thursdays) and every evening (5 PM Eastern, for Tuesdays), and
+  # does nothing outside those post times. FORCE=1 posts regardless.
+  desc 'Post the dues update to Slack (Tuesday evenings and Thursday mornings)'
   task post_to_slack: :environment do
-    today = Date.current
-    unless ENV['FORCE'].present? || DuesSlackReport.post_day?(today)
-      Rails.logger.info("[DUES SLACK] #{today.strftime('%A')} is not a post day; skipping")
+    now = Time.current
+    unless ENV['FORCE'].present? || DuesSlackReport.post_time?(now)
+      Rails.logger.info("[DUES SLACK] #{now.strftime('%A %-l %p')} is not a post time; skipping")
       next
     end
 
