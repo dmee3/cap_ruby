@@ -234,8 +234,8 @@ whatever this returns is sent to a model provider.
 ### Setup
 
 1. Generate a token with `openssl rand -hex 32`.
-2. Set it on the server: `heroku config:set AGENT_API_TOKEN=<token> --app <app-name>`. While it is
-   unset, every request gets a 401.
+2. Set it as `AGENT_API_TOKEN` in the Heroku dashboard. While it is unset, every request gets a
+   401.
 3. On the machine where the agent runs, export these from a shell profile or another file outside
    the repo. The client doesn't read `.env`.
 
@@ -255,7 +255,7 @@ The JSON goes to stdout. Errors go to stderr with a non-zero exit status.
 ### Rotating the token
 
 Repeat the setup steps with a new token. The old one stops working as soon as Heroku restarts the
-app. To cut off access altogether, run `heroku config:unset AGENT_API_TOKEN --app <app-name>`.
+app. To cut off access altogether, delete `AGENT_API_TOKEN` in the dashboard.
 
 ## Storybook
 
