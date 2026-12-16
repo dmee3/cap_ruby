@@ -1,0 +1,6 @@
+<h1 class="auth-card-heading">You can't connect this account</h1>
+<p class="auth-card-lede">
+  Only admins and coordinators can let Claude read conflicts. You're logged in as <%= current_user.email %>.
+</p>
+<%= button_to 'Log out', destroy_user_session_path, method: :delete, class: 'btn-gray btn-md w-full sm:w-full',
+              form_class: 'mt-6' %>

@@ -1,0 +1,23 @@
+<h1 class="auth-card-heading">Connect <%= @pre_auth.client.name %>?</h1>
+<p class="auth-card-lede">
+  <%= @pre_auth.client.name %> is asking to use your Cap City account, <%= current_user.email %>. It will be able to:
+</p>
+
+<ul class="mt-4 list-disc pl-5 text-body-sm">
+  <li>See who has conflicts, with their ensemble, section, times and status</li>
+  <li>See the events on the same dates</li>
+</ul>
+
+<p class="text-body-sm text-secondary mt-4">
+  It can't change anything, and it never sees the reason for a conflict, contact details or dues.
+</p>
+
+<% request_fields = %i[client_id redirect_uri state response_type response_mode scope code_challenge code_challenge_method] %>
+<% [[:post, 'Allow', 'btn-primary'], [:delete, 'Cancel', 'btn-gray']].each do |method, label, style| %>
+  <%= form_tag oauth_authorization_path, method: method, class: 'mt-4' do %>
+    <% request_fields.each do |field| %>
+      <%= hidden_field_tag field, field == :client_id ? @pre_auth.client.uid : @pre_auth.public_send(field), id: nil %>
+    <% end %>
+    <%= submit_tag label, class: "#{style} btn-lg w-full sm:w-full" %>
+  <% end %>
+<% end %>

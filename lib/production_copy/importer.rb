@@ -7,6 +7,9 @@ module ProductionCopy
     Error = Class.new(StandardError)
 
     RAILS_TABLES = %w[ar_internal_metadata schema_migrations].freeze
+    # Live credentials, and useless outside production anyway.
+    OAUTH_TABLES = %w[oauth_applications oauth_access_grants oauth_access_tokens].freeze
+    SKIPPED_TABLES = (RAILS_TABLES + OAUTH_TABLES).freeze
     BOOLEANS = { 't' => 1, 'f' => 0 }.freeze
 
     attr_reader :counts, :migrations
@@ -23,7 +26,7 @@ module ProductionCopy
       @database.transaction do
         DumpReader.new(io).each_row do |table, row|
           @migrations << row['version'] if table == 'schema_migrations'
-          next if RAILS_TABLES.include?(table)
+          next if SKIPPED_TABLES.include?(table)
 
           insert(table, @scrubber.scrub(table, row))
           @counts[table] += 1

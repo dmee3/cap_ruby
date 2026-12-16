@@ -13,6 +13,18 @@ Rails.application.routes.draw do
 
   root to: 'home#index'
 
+  # The MCP server for Claude, and the OAuth that guards it. Every verb goes to
+  # the one action because the MCP library answers the unsupported ones itself.
+  match 'mcp', to: 'mcp#handle', via: %i[get post delete], as: :mcp
+  use_doorkeeper { skip_controllers :applications, :authorized_applications, :token_info }
+  post 'oauth/register', to: 'oauth/registrations#create'
+  scope '.well-known', controller: 'oauth/metadata', format: false do
+    # Claude tries the address with the endpoint's path on the end first.
+    get 'oauth-protected-resource/mcp', action: :protected_resource, as: :oauth_protected_resource
+    get 'oauth-protected-resource', action: :protected_resource
+    get 'oauth-authorization-server', action: :authorization_server
+  end
+
   get '/auditions-spreadsheet', to: 'auditions#index'
   get '/auditions-spreadsheet-generate', to: 'auditions#update'
   get '/auditions-check-in', to: 'audition_check_in#show', as: :audition_check_in

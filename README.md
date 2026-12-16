@@ -189,6 +189,35 @@ The JSON goes to stdout. Errors go to stderr with a non-zero exit status.
 Repeat the setup steps with a new token. The old one stops working as soon as Heroku restarts the
 app. To cut off access altogether, delete `AGENT_API_TOKEN` in the dashboard.
 
+## Claude connector
+
+The app is also an [MCP](https://modelcontextprotocol.io) server, so Claude can look up absences in a
+chat. It has one tool, `list_absences`, which takes a date range (at most 14 days per call) and an
+optional ensemble. It returns the same fields as the agent API above, and nothing it offers can change
+anything.
+
+It doesn't use `AGENT_API_TOKEN`. People sign in with their own Cap City account instead, over OAuth.
+Only admins and coordinators can connect, and Claude sees only the seasons they hold that role in. The
+role is checked on every call, so removing it, or deleting the account, cuts Claude off immediately.
+
+### Connecting
+
+1. In Claude, open [Connectors](https://claude.ai/customize/connectors), then **Add** and **Add custom
+   connector**. On a Team or Enterprise plan an owner adds it once in the
+   [admin settings](https://claude.ai/admin-settings/connectors) first.
+2. Enter `https://members.capcitypercussion.com/mcp`, with the path. If it asks how to sign in, choose
+   OAuth with automatic registration (DCR). There is no client ID or secret to enter.
+3. Click **Connect**, log in to the members site, and click **Allow**.
+
+### Disconnecting
+
+Removing the connector in Claude stops it being used. Changing your password also revokes its access.
+To cut off everyone's Claude at once, run this in a production console:
+
+```ruby
+Doorkeeper::AccessToken.where(revoked_at: nil).update_all(revoked_at: Time.current)
+```
+
 ## Storybook
 
 Storybook shows the React components and role widgets on their own, with mock

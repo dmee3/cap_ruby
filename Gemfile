@@ -18,11 +18,13 @@ gem 'bcrypt', '~> 3.1.7'
 gem 'bootsnap', require: false # Reduces boot times through caching; required in config/boot.rb
 gem 'chunky_png' # Calendar image processing
 gem 'devise'
+gem 'doorkeeper', '~> 5.9' # OAuth for the MCP endpoint
 gem 'faraday' # Auditions Processor
 gem 'google-api-client' # Auditions Processor
 gem 'jbuilder'
 gem 'jwt'
 gem 'mailgun-ruby', '~>1.2.5'
+gem 'mcp', '~> 1.14' # Read-only tools for Claude
 gem 'puma', '< 7'
 gem 'rails', '~> 7.2'
 gem 'rollbar', '~> 3.6.0'
