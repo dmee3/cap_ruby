@@ -193,8 +193,8 @@ app. To cut off access altogether, delete `AGENT_API_TOKEN` in the dashboard.
 
 The app is also an [MCP](https://modelcontextprotocol.io) server, so Claude can look up absences in a
 chat. It has one tool, `list_absences`, which takes a date range (at most 14 days per call) and an
-optional ensemble. It returns the same fields as the agent API above, and nothing it offers can change
-anything.
+optional ensemble. It returns the same fields as the agent API above, plus the seasons the results
+cover, and nothing it offers can change anything.
 
 It doesn't use `AGENT_API_TOKEN`. People sign in with their own Cap City account instead, over OAuth.
 Only admins and coordinators can connect, and Claude sees only the seasons they hold that role in. The
@@ -212,10 +212,15 @@ role is checked on every call, so removing it, or deleting the account, cuts Cla
 ### Disconnecting
 
 Removing the connector in Claude stops it being used. Changing your password also revokes its access.
-To cut off everyone's Claude at once, run this in a production console:
+Either way, a connection lasts at most 90 days before Claude has to ask you to sign in again.
+
+To cut off everyone's Claude at once, run this in a production console. It also cancels sign-ins that are
+halfway through. Admins and coordinators can still connect again afterwards.
 
 ```ruby
-Doorkeeper::AccessToken.where(revoked_at: nil).update_all(revoked_at: Time.current)
+[Doorkeeper::AccessGrant, Doorkeeper::AccessToken].each do |model|
+  model.where(revoked_at: nil).update_all(revoked_at: Time.current)
+end
 ```
 
 ## Storybook

@@ -3,6 +3,8 @@
 require 'rails_helper'
 
 RSpec.describe 'OAuth for the Claude connector', type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:season) { create(:season, year: '2027') }
   let(:coordinator) { person_with('coordinator') }
 
@@ -165,6 +167,23 @@ RSpec.describe 'OAuth for the Claude connector', type: :request do
       expect(response.parsed_body['error']).to eq('invalid_grant')
       mcp_request('tools/list', token: first['access_token'])
       expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'need a fresh sign-in after 90 days, however often they are refreshed' do
+      tokens = connect_claude(coordinator)
+      refresh = lambda do
+        post '/oauth/token',
+             params: { grant_type: 'refresh_token', client_id: 'claude', refresh_token: tokens['refresh_token'] }
+        tokens = response.parsed_body
+      end
+
+      [40, 80, 89].each do |days|
+        travel_to(days.days.from_now) { refresh.call }
+        expect(response).to have_http_status(:ok)
+      end
+
+      travel_to(91.days.from_now) { refresh.call }
+      expect(tokens['error']).to eq('invalid_grant')
     end
 
     it 'stop working when the person changes their password' do

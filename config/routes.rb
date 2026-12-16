@@ -16,7 +16,10 @@ Rails.application.routes.draw do
   # The MCP server for Claude, and the OAuth that guards it. Every verb goes to
   # the one action because the MCP library answers the unsupported ones itself.
   match 'mcp', to: 'mcp#handle', via: %i[get post delete], as: :mcp
-  use_doorkeeper { skip_controllers :applications, :authorized_applications, :token_info }
+  use_doorkeeper do
+    controllers tokens: 'oauth/tokens'
+    skip_controllers :applications, :authorized_applications, :token_info
+  end
   post 'oauth/register', to: 'oauth/registrations#create'
   scope '.well-known', controller: 'oauth/metadata', format: false do
     # Claude tries the address with the endpoint's path on the end first.
