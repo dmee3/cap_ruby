@@ -3,8 +3,8 @@
 module Api
   module Agent
     # What an AI agent needs to plan a rehearsal weekend, and nothing else.
-    # Everything rendered here reaches a model provider and some members are
-    # minors, so think twice before adding a field.
+    # Everything rendered here reaches a model provider, so think twice before
+    # adding a field.
     class ConflictsController < BaseController
       MAX_DAYS = 14
       NOTE = 'Reasons are deliberately omitted. Ask a coordinator if one matters.'
