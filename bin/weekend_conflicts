@@ -1,0 +1,56 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Prints the conflicts and events overlapping a date range, as JSON.
+# Setup is in README.md, under "Agent access to conflicts".
+
+require 'json'
+require 'net/http'
+require 'uri'
+
+USAGE = 'Usage: bin/weekend_conflicts FROM TO   (dates as YYYY-MM-DD, at most 14 days)'
+LOCAL_HOSTS = %w[localhost 127.0.0.1].freeze
+
+if ARGV.intersect?(%w[-h --help])
+  puts USAGE
+  exit
+end
+abort(USAGE) unless ARGV.size == 2
+
+base_url, token = %w[AGENT_API_URL AGENT_API_TOKEN].map do |name|
+  value = ENV.fetch(name, '').strip
+  abort("#{name} is not set. See \"Agent access to conflicts\" in README.md.") if value.empty?
+  value
+end
+
+begin
+  uri = URI.join(base_url, '/api/agent/conflicts')
+rescue URI::Error
+  abort('AGENT_API_URL is not a valid URL.')
+end
+
+# Plain HTTP would put the token on the wire in the clear.
+unless uri.is_a?(URI::HTTPS) || (uri.is_a?(URI::HTTP) && LOCAL_HOSTS.include?(uri.host))
+  abort('AGENT_API_URL must start with https://')
+end
+
+uri.query = URI.encode_www_form(from: ARGV[0], to: ARGV[1])
+request = Net::HTTP::Get.new(uri, 'Authorization' => "Bearer #{token}", 'Accept' => 'application/json')
+
+begin
+  response = Net::HTTP.start(
+    uri.host, uri.port, use_ssl: uri.is_a?(URI::HTTPS), open_timeout: 10, read_timeout: 30
+  ) { |http| http.request(request) }
+rescue SystemCallError, SocketError, Timeout::Error, OpenSSL::SSL::SSLError, EOFError => e
+  abort("Could not reach #{uri.host}: #{e.message}")
+end
+
+begin
+  body = JSON.parse(response.body.to_s)
+rescue JSON::ParserError
+  abort("HTTP #{response.code} from #{uri.host}, and the response was not JSON.")
+end
+
+abort("HTTP #{response.code}: #{body['error'] || 'request failed'}") unless response.is_a?(Net::HTTPSuccess)
+
+puts JSON.pretty_generate(body)

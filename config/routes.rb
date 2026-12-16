@@ -21,6 +21,11 @@ Rails.application.routes.draw do
   post 'change-season', to: 'home#change_season'
 
   namespace :api do
+    # Token-authenticated reads for AI agents. Keep these read-only.
+    namespace :agent do
+      resources :conflicts, only: %i[index]
+    end
+
     namespace :admin do
       resources :payments, only: %i[index create]
       get 'payments/collected', to: 'payments#collected'

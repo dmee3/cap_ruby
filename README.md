@@ -153,6 +153,42 @@ an issue or PR, or copy it into a worktree or scratch directory. Get your own
 test keys from your Stripe dashboard in test mode; you do not need production
 keys to develop any of this.
 
+## Agent access to conflicts
+
+`GET /api/agent/conflicts?from=YYYY-MM-DD&to=YYYY-MM-DD` gives an AI agent the conflicts and
+events it needs to help build a rehearsal schedule. It is read-only, covers at most 14 days
+(both ends included, Eastern time), and returns anything that overlaps the range.
+
+Each conflict has a name, ensemble, section, start, end and status. Check the status: denied and
+resolved conflicts are included. Reasons, contact details and dues are never returned, because
+whatever this returns is sent to a model provider.
+
+### Setup
+
+1. Generate a token with `openssl rand -hex 32`.
+2. Set it as `AGENT_API_TOKEN` in the Heroku dashboard. While it is unset, every request gets a
+   401.
+3. On the machine where the agent runs, export these from a shell profile or another file outside
+   the repo. The client doesn't read `.env`.
+
+  ```bash
+  export AGENT_API_URL=https://members.capcitypercussion.com
+  export AGENT_API_TOKEN=<token>
+  ```
+
+### Usage
+
+```bash
+bin/weekend_conflicts 2027-01-16 2027-01-17
+```
+
+The JSON goes to stdout. Errors go to stderr with a non-zero exit status.
+
+### Rotating the token
+
+Repeat the setup steps with a new token. The old one stops working as soon as Heroku restarts the
+app. To cut off access altogether, delete `AGENT_API_TOKEN` in the dashboard.
+
 ## Storybook
 
 Storybook shows the React components and role widgets on their own, with mock
