@@ -10,6 +10,9 @@ module ProductionCopy
     PASSWORD = 'abc12345'
     PLACEHOLDER = '[scrubbed]'
 
+    # The app's owner, who asked to keep logging in with their own address.
+    REAL_EMAIL_USER_ID = '1'
+
     # The triage page reads a conflict's history out of these descriptions, so
     # the ones that provably carry no names survive.
     SAFE_DESCRIPTIONS = [
@@ -62,6 +65,10 @@ module ProductionCopy
       }
     }.freeze
 
+    def initialize
+      @emails = Set.new
+    end
+
     def self.unknown_columns(table, columns)
       columns - KEEP.fetch(table, []) - REPLACE.fetch(table, {}).keys
     end
@@ -95,8 +102,13 @@ module ProductionCopy
       nil
     end
 
-    def email(_value, id)
-      "user#{id}@example.com"
+    def email(value, id)
+      return value if id == REAL_EMAIL_USER_ID
+
+      name = [first_name(nil, id), last_name(nil, id)].map { |part| part.downcase.gsub(/[^a-z]/, '') }.join('.')
+      # Fake names repeat, and the column is uniquely indexed.
+      name = "#{name}.#{id}" unless @emails.add?(name)
+      "#{name}@example.com"
     end
 
     def username(_value, id)

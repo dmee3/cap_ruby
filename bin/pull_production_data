@@ -100,5 +100,5 @@ if not_in_production.any?
   puts 'Their schema changes are in this copy, but any data they backfill is not.'
 end
 
-puts "\nDone. Log in as user<id>@example.com with password #{ProductionCopy::Scrubber::PASSWORD}."
+puts "\nDone. Log in as any email in the users table with password #{ProductionCopy::Scrubber::PASSWORD}."
 puts 'Restart the Rails server if it was running.'

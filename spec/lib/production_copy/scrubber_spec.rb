@@ -26,6 +26,31 @@ RSpec.describe ProductionCopy::Scrubber do
     expect(scrubber.scrub('users', row)).to eq(described_class.new.scrub('users', row))
   end
 
+  describe 'emails' do
+    def scrubbed(id)
+      scrubber.scrub('users', 'id' => id, 'first_name' => 'Real', 'last_name' => 'Person', 'email' => 'real@home.test')
+    end
+
+    it 'are built from the fake name' do
+      allow(Faker::Name).to receive_messages(first_name: 'Mary Ann', last_name: "O'Connell")
+
+      expect(scrubbed('7')['email']).to eq('maryann.oconnell@example.com')
+    end
+
+    it 'stay unique when two people get the same fake name' do
+      allow(Faker::Name).to receive_messages(first_name: 'Sam', last_name: 'Hill')
+
+      expect([scrubbed('7'), scrubbed('8')].pluck('email')).to eq(%w[sam.hill@example.com sam.hill.8@example.com])
+    end
+
+    it 'keep the real address for user 1 only, whose name is still scrubbed' do
+      owner = scrubbed('1')
+
+      expect(owner['email']).to eq('real@home.test')
+      expect(owner['first_name']).not_to eq('Real')
+    end
+  end
+
   it 'leaves blanks blank' do
     row = { 'id' => '7', 'phone' => nil, 'username' => '' }
 

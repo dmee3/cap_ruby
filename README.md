@@ -35,7 +35,7 @@ It needs the Heroku CLI (logged in) and `pg_restore` (`brew install libpq`), but
 
 Names, contact details, logins, notes, conflict reasons and Stripe ids are replaced as the dump is read, so the originals never reach the development database. The downloaded dump is deleted afterwards. IDs, dates, amounts, roles, and event and inventory names are real, so still treat the copy as private.
 
-Everyone's email becomes `user<id>@example.com` and their password `abc12345`.
+Everyone's email becomes `first.last@example.com`, from their fake name, with their id added if two people share one (`first.last.<id>@example.com`). User 1 keeps their real email. Everyone's password, user 1's included, becomes `abc12345`.
 
 Each column's treatment is listed in `lib/production_copy/scrubber.rb`. A migration that adds a column needs an entry there; a spec fails until it has one.
 
