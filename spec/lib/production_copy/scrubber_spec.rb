@@ -7,7 +7,7 @@ RSpec.describe ProductionCopy::Scrubber do
 
   it 'has a rule for every column in the schema' do
     connection = ActiveRecord::Base.connection
-    tables = connection.tables - ProductionCopy::Importer::RAILS_TABLES
+    tables = connection.tables - ProductionCopy::Importer::SKIPPED_TABLES
     missing = tables.flat_map do |table|
       described_class.unknown_columns(table, connection.columns(table).map(&:name)).map { |name| "#{table}.#{name}" }
     end

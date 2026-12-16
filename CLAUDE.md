@@ -282,6 +282,16 @@ The `PRODUCT_NAMES` constants in the model classes are fallbacks only.
 
 **Inherits:** All coordinator and staff capabilities
 
+### AI Agent Access (read-only)
+
+Two ways in, both built on `AgentConflicts` (`app/services/agent_conflicts.rb`), which decides what a
+model provider gets to see:
+- `GET /api/agent/conflicts`: bearer token from `AGENT_API_TOKEN`, every season
+- `/mcp` (`McpController`, tools in `app/services/mcp_tools/`): Claude's connector. Admins and
+  coordinators sign in through OAuth (Doorkeeper), limited to the seasons they hold that role in
+
+Setup for both is in README.md.
+
 ### Public/Unauthenticated Access
 
 **Calendar Fundraiser Donations** (`calendars_controller.rb`):

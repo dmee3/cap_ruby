@@ -109,6 +109,9 @@ class User < ApplicationRecord
     self.username = username.downcase
   end
 
+  # Someone resetting a stolen password expects everything signed in as them to stop.
+  after_update :revoke_oauth_access, if: :saved_change_to_encrypted_password?
+
   def full_name
     return "#{first_name} #{last_name}" if first_name && last_name
 
@@ -192,6 +195,12 @@ class User < ApplicationRecord
     super && seasons_users.any? { |su| !su.removed? }
   end
 
+  # The seasons whose conflicts this person may read, whichever season they have
+  # selected: the ones they run as an admin or coordinator.
+  def conflict_season_ids
+    seasons_users.select { |su| %w[admin coordinator].include?(su.role) }.map(&:season_id)
+  end
+
   def quartermaster?
     inventory_access
   end
@@ -233,6 +242,12 @@ class User < ApplicationRecord
   end
 
   private
+
+  def revoke_oauth_access
+    [Doorkeeper::AccessToken, Doorkeeper::AccessGrant].each do |model|
+      model.where(resource_owner_id: id, revoked_at: nil).update_all(revoked_at: Time.current)
+    end
+  end
 
   def assign_public_token
     self.public_token = self.class.generate_public_token if public_token.blank?
