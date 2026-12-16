@@ -122,7 +122,12 @@ describe('StockList', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Remove one Snare sticks' }))
     await userEvent.click(screen.getByRole('button', { name: /^Save/ }))
 
-    expect(await screen.findByText('38')).toBeInTheDocument()
+    // The corrected count first appears as "was 38", beside the pending change
+    // it's about to clear, so 38 alone doesn't mean the row has settled.
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: /^Save/ })).not.toBeInTheDocument()
+      expect(screen.getByText('38')).toBeInTheDocument()
+    })
   })
 
   it('filters to what needs attention with a real checkbox', async () => {

@@ -1,0 +1,104 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Replaces the development database with a scrubbed copy of production.
+# See "Copying Prod DB to Local" in README.md.
+
+require 'fileutils'
+require 'optparse'
+require 'tmpdir'
+
+ENV['RAILS_ENV'] ||= 'development'
+
+options = {}
+parser = OptionParser.new do |opts|
+  opts.banner = 'Usage: bin/pull_production_data (--app HEROKU_APP | --dump FILE) [--yes]'
+  opts.on('--app NAME', 'Capture and download a fresh backup of this Heroku app') { |v| options[:app] = v }
+  opts.on('--dump FILE', 'Use a dump you already have; it is left in place') { |v| options[:dump] = File.expand_path(v) }
+  opts.on('--yes', "Don't ask before replacing the development database") { options[:yes] = true }
+end
+begin
+  parser.parse!
+rescue OptionParser::ParseError => e
+  abort "#{e.message}\n#{parser}"
+end
+abort parser.to_s unless options[:app].nil? ^ options[:dump].nil?
+abort "No such file: #{options[:dump]}" if options[:dump] && !File.file?(options[:dump])
+
+def find_command(name, extra_dirs = [])
+  (extra_dirs + ENV['PATH'].split(File::PATH_SEPARATOR)).map { |dir| File.join(dir, name) }
+                                                       .find { |path| File.file?(path) && File.executable?(path) }
+end
+
+homebrew = %w[/opt/homebrew/opt /usr/local/opt].product(%w[libpq postgresql@18 postgresql@17])
+                                               .map { |root, formula| File.join(root, formula, 'bin') }
+pg_restore = ENV['PG_RESTORE'] || find_command('pg_restore', homebrew)
+abort 'pg_restore not found. Install it with `brew install libpq`.' unless pg_restore
+abort 'The Heroku CLI is not installed or not on your PATH.' if options[:app] && !find_command('heroku')
+
+require_relative '../config/environment'
+abort 'This only runs in development.' unless Rails.env.development?
+
+# Read from database.yml rather than the live connection, which DATABASE_URL can redirect.
+config = Rails.application.config.database_configuration.fetch('development')
+abort 'The development database is not SQLite.' unless config['adapter'] == 'sqlite3'
+target = Rails.root.join(config['database']).to_s
+
+if File.exist?(target) && !options[:yes]
+  print "This replaces everything in #{target}. Continue? [y/N] "
+  abort 'Stopped; nothing changed.' unless $stdin.gets.to_s.strip.casecmp?('y')
+end
+
+def run!(*command)
+  system(*command) || abort("Failed: #{command.join(' ')}")
+end
+
+incoming = target.sub(/\.sqlite3\z/, '.incoming.sqlite3')
+sidecars = %w[-wal -shm -journal]
+importer = nil
+
+begin
+  FileUtils.rm_f([incoming, *sidecars.map { |suffix| incoming + suffix }])
+
+  Dir.mktmpdir('production-copy') do |dir|
+    dump = options[:dump] || File.join(dir, 'latest.dump')
+    if options[:app]
+      run!('heroku', 'pg:backups:capture', '--app', options[:app])
+      run!('heroku', 'pg:backups:download', '--output', dump, '--app', options[:app])
+    end
+
+    ActiveRecord::Base.establish_connection(adapter: 'sqlite3', database: incoming)
+    ActiveRecord::Schema.verbose = false
+    load Rails.root.join('db/schema.rb')
+    ActiveRecord::Base.connection_handler.clear_all_connections!
+
+    puts 'Scrubbing and loading...'
+    SQLite3::Database.new(incoming) do |database|
+      importer = ProductionCopy::Importer.new(database)
+      command = [pg_restore, '--data-only', '--schema=public', '--file=-', dump]
+      IO.popen(command, external_encoding: 'UTF-8') { |io| importer.import(io) }
+      abort 'pg_restore failed; it must be at least as new as the Postgres that made the dump.' unless $?.success?
+    end
+  end
+
+  # A write-ahead log left by the old database would be replayed into the new one.
+  FileUtils.rm_f(sidecars.map { |suffix| target + suffix })
+  File.rename(incoming, target)
+rescue ProductionCopy::DumpReader::Error, ProductionCopy::Importer::Error,
+       ProductionCopy::Scrubber::UnknownColumns, SQLite3::Exception => e
+  abort "#{e.message}\nThe development database was not changed."
+ensure
+  FileUtils.rm_f([incoming, *sidecars.map { |suffix| incoming + suffix }])
+end
+
+importer.counts.sort.each { |table, count| puts format('%7d  %s', count, table) }
+
+local = Rails.root.glob('db/migrate/*.rb').map { |path| path.basename.to_s[/\A\d+/] }
+not_in_production = local - importer.migrations
+if not_in_production.any?
+  puts "\nNot yet run in production: #{not_in_production.sort.join(', ')}"
+  puts 'Their schema changes are in this copy, but any data they backfill is not.'
+end
+
+puts "\nDone. Log in as any email in the users table with password #{ProductionCopy::Scrubber::PASSWORD}."
+puts 'Restart the Rails server if it was running.'
