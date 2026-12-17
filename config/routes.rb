@@ -39,6 +39,7 @@ Rails.application.routes.draw do
     # Token-authenticated reads for AI agents. Keep these read-only.
     namespace :agent do
       resources :conflicts, only: %i[index]
+      resource :roster, only: %i[show]
     end
 
     namespace :admin do

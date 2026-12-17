@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 # Prints the conflicts and events overlapping a date range, as JSON.
-# Setup is in README.md, under "Agent access to conflicts".
+# Setup is in README.md, under "Agent access to conflicts and rosters".
 
 require 'json'
 require 'net/http'
@@ -19,7 +19,7 @@ abort(USAGE) unless ARGV.size == 2
 
 base_url, token = %w[AGENT_API_URL AGENT_API_TOKEN].map do |name|
   value = ENV.fetch(name, '').strip
-  abort("#{name} is not set. See \"Agent access to conflicts\" in README.md.") if value.empty?
+  abort("#{name} is not set. See \"Agent access to conflicts and rosters\" in README.md.") if value.empty?
   value
 end
 
