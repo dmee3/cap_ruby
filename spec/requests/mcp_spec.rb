@@ -65,7 +65,7 @@ RSpec.describe 'MCP server', type: :request do
     it 'offers only read-only tools' do
       tools = mcp_request('tools/list', token: token)['result']['tools']
 
-      expect(tools.map { |tool| tool['name'] }).to eq(['list_absences'])
+      expect(tools.map { |tool| tool['name'] }).to contain_exactly('list_absences', 'list_roster')
       expect(tools.map { |tool| tool['annotations'] })
         .to all(include('readOnlyHint' => true, 'destructiveHint' => false))
     end
@@ -150,6 +150,68 @@ RSpec.describe 'MCP server', type: :request do
 
       expect(response.body).not_to include('secret internals')
       expect(Rollbar).to have_received(:error)
+    end
+  end
+
+  describe 'list_roster' do
+    def list_roster(**arguments)
+      mcp_request('tools/call', { name: 'list_roster', arguments: arguments }, token: token)['result']
+    end
+
+    def roster(**arguments)
+      JSON.parse(list_roster(season: '2027', **arguments)['content'].first['text'])
+    end
+
+    def add(name, season: self.season, **attrs)
+      create(:user, first_name: name, last_name: 'X', phone: '614-555-0100').tap do |user|
+        create(:seasons_user, user: user, season: season, ensemble: 'World', section: 'Snare', **attrs)
+      end
+    end
+
+    it 'returns a name, ensemble and section for each member and nothing else' do
+      add('Wes')
+      add('Cece', ensemble: 'CC2', section: 'Metals')
+
+      expect(roster).to eq(
+        'season' => '2027',
+        'members' => [
+          { 'name' => 'Cece X', 'ensemble' => 'CC2', 'section' => 'Metals' },
+          { 'name' => 'Wes X', 'ensemble' => 'World', 'section' => 'Snare' }
+        ]
+      )
+    end
+
+    it 'can be narrowed to one ensemble' do
+      add('Wes')
+      add('Cece', ensemble: 'CC2')
+
+      expect(roster(ensemble: 'CC2')['members'].pluck('name')).to eq(['Cece X'])
+    end
+
+    it 'leaves out staff, people removed from the season and deleted accounts' do
+      %w[staff coordinator admin removed].each { |role| add(role, role: role) }
+      add('Deleted').update_columns(deleted_at: Time.current)
+
+      expect(roster['members']).to be_empty
+    end
+
+    it 'uses the ensemble and section from the season asked about' do
+      user = add('Wes')
+      create(:seasons_user, user: user, season: create(:season, year: '2026'), ensemble: 'CC2', section: 'Tenors')
+
+      expect(roster['members']).to eq([{ 'name' => 'Wes X', 'ensemble' => 'World', 'section' => 'Snare' }])
+    end
+
+    it 'refuses a season the person does not run, the same way as one that does not exist' do
+      other = create(:season, year: '2028')
+      create(:seasons_user, user: coordinator, season: other, role: 'member')
+      add('Theirs', season: other)
+
+      results = %w[2028 1999].map { |year| list_roster(season: year) }
+
+      expect(results.uniq).to contain_exactly(
+        include('isError' => true, 'content' => [include('text' => 'No such season. Available: 2027')])
+      )
     end
   end
 

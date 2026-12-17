@@ -153,7 +153,7 @@ an issue or PR, or copy it into a worktree or scratch directory. Get your own
 test keys from your Stripe dashboard in test mode; you do not need production
 keys to develop any of this.
 
-## Agent access to conflicts
+## Agent access to conflicts and rosters
 
 `GET /api/agent/conflicts?from=YYYY-MM-DD&to=YYYY-MM-DD` gives an AI agent the conflicts and
 events it needs to help build a rehearsal schedule. It is read-only, covers at most 14 days
@@ -162,6 +162,9 @@ events it needs to help build a rehearsal schedule. It is read-only, covers at m
 Each conflict has a name, ensemble, section, start, end and status. Check the status: denied and
 resolved conflicts are included. Reasons, contact details and dues are never returned, because
 whatever this returns is sent to a model provider.
+
+`GET /api/agent/roster?season=2027` gives the name, ensemble and section of every member in a
+season, named for the year it ends. Staff and anyone removed from the season are left out.
 
 ### Setup
 
@@ -191,10 +194,13 @@ app. To cut off access altogether, delete `AGENT_API_TOKEN` in the dashboard.
 
 ## Claude connector
 
-The app is also an [MCP](https://modelcontextprotocol.io) server, so Claude can look up absences in a
-chat. It has one tool, `list_absences`, which takes a date range (at most 14 days per call) and an
-optional ensemble. It returns the same fields as the agent API above, plus the seasons the results
-cover, and nothing it offers can change anything.
+The app is also an [MCP](https://modelcontextprotocol.io) server, so Claude can look things up in a
+chat. Nothing it offers can change anything. Its tools return the same fields as the agent API above,
+and each can be narrowed to one ensemble:
+
+- `list_absences`: conflicts and events in a date range (at most 14 days per call), plus the seasons
+  the results cover
+- `list_roster`: the members of one season
 
 It doesn't use `AGENT_API_TOKEN`. People sign in with their own Cap City account instead, over OAuth.
 Only admins and coordinators can connect, and Claude sees only the seasons they hold that role in. The

@@ -33,7 +33,7 @@ class McpController < ActionController::API
     @season_ids = User.find_by(id: doorkeeper_token.resource_owner_id)&.conflict_season_ids
     return if @season_ids.present?
 
-    render(json: { error: 'Only admins and coordinators can read conflicts.' }, status: :forbidden)
+    render(json: { error: 'Only admins and coordinators can use this.' }, status: :forbidden)
   end
 
   def transport
@@ -54,7 +54,7 @@ class McpController < ActionController::API
       name: 'cap-city-percussion',
       title: 'Cap City Percussion',
       version: '1.0.0',
-      tools: [McpTools::ListAbsences],
+      tools: [McpTools::ListAbsences, McpTools::ListRoster],
       capabilities: { tools: {} },
       server_context: { season_ids: @season_ids },
       # The library turns a crash into a JSON-RPC error and otherwise says nothing.
