@@ -165,6 +165,47 @@ RSpec.describe 'Api::Conflicts', type: :request do
       end
     end
 
+    describe 'the section filter' do
+      let(:snare_member) { member_in(season, ensemble: 'World', section: 'Snare') }
+      let(:bass_member) { member_in(season, ensemble: 'World', section: 'Bass') }
+      let(:other_snare_member) { member_in(season, ensemble: 'CC2', section: 'Snare') }
+
+      let!(:snare_conflict) { upcoming_conflict_for(snare_member) }
+      let!(:bass_conflict) { upcoming_conflict_for(bass_member) }
+      let!(:other_snare_conflict) { upcoming_conflict_for(other_snare_member) }
+
+      before { sign_in_as_admin(season: season) }
+
+      def upcoming_conflict_for(user)
+        conflict_for(user, starts: Date.current + 3.days, ends: Date.current + 3.days + 2.hours)
+      end
+
+      def calendar_ids
+        json_body['conflicts'].map { |event| event['id'] }
+      end
+
+      it 'scopes to one section across ensembles' do
+        get '/api/conflicts', params: { section: 'Snare' }
+
+        expect(calendar_ids).to contain_exactly(snare_conflict.id, other_snare_conflict.id)
+      end
+
+      it 'combines with the ensemble filter' do
+        get '/api/conflicts', params: { ensemble: 'World', section: 'Snare' }
+
+        expect(calendar_ids).to contain_exactly(snare_conflict.id)
+      end
+
+      it 'goes by the section held this season, not an earlier one' do
+        last_season = create(:season, year: season.year.to_i - 1)
+        create(:seasons_user, user: bass_member, season: last_season, role: 'member', section: 'Snare')
+
+        get '/api/conflicts', params: { section: 'Snare' }
+
+        expect(calendar_ids).not_to include(bass_conflict.id)
+      end
+    end
+
     describe 'grouping by date' do
       let!(:marcus) { member_in(season, first_name: 'Marcus', last_name: 'Webb', section: 'Snare') }
       let!(:elena) do

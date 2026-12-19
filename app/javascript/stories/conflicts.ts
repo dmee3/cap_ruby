@@ -79,11 +79,13 @@ export const conflictHandlers = (seed: CalendarConflict[] = calendarConflicts) =
       const params = new URL(request.url).searchParams
       const wanted = params.get('status')
       const ensemble = params.get('ensemble')
+      const section = params.get('section')
       const upcoming = params.get('when') === 'upcoming'
       const matching = conflicts.filter(
         (c) =>
           (!wanted || c.status.name === wanted) &&
           (!ensemble || c.ensemble === ensemble) &&
+          (!section || c.section === section) &&
           (!upcoming || c.end >= nowLocal)
       )
       return HttpResponse.json({

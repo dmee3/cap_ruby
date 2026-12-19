@@ -16,7 +16,11 @@ const withView = (view: 'queue' | 'calendar') => () => {
 const meta = {
   title: 'Shared/Conflict triage',
   component: ConflictTriage,
-  args: { basePath: '/coordinators/conflicts', ensembles: ['World', 'Open'] },
+  args: {
+    basePath: '/coordinators/conflicts',
+    ensembles: ['World', 'Open'],
+    sections: ['Bass', 'Cymbals', 'Front Ensemble', 'Snare', 'Tenors'],
+  },
   parameters: { msw: { handlers: conflictHandlers() } },
 } satisfies Meta<typeof ConflictTriage>
 

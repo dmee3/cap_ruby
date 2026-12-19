@@ -4,13 +4,15 @@ import Toggle from './Toggle'
 
 export type ConflictFilters = {
   ensemble: string
+  section: string
 }
 
 export const DEFAULT_CONFLICT_FILTERS: ConflictFilters = {
   ensemble: '',
+  section: '',
 }
 
-export const isDirty = (f: ConflictFilters) => f.ensemble !== ''
+export const isDirty = (f: ConflictFilters) => f.ensemble !== '' || f.section !== ''
 
 type ConflictFilterBarProps = {
   filters: ConflictFilters
@@ -22,6 +24,7 @@ type ConflictFilterBarProps = {
   statusOptions?: string[]
   onStatusChange?: (value: string) => void
   /** Calendar only. */
+  sections?: string[]
   showDecided?: boolean
   onShowDecidedChange?: (value: boolean) => void
   className?: string
@@ -33,6 +36,7 @@ const ConflictFilterBar = ({
   filters,
   onChange,
   ensembles = [],
+  sections = [],
   status,
   statusOptions = [],
   onStatusChange,
@@ -41,7 +45,14 @@ const ConflictFilterBar = ({
   className = '',
 }: ConflictFilterBarProps) => {
   const showStatus = !!onStatusChange && statusOptions.length > 0
-  if (ensembles.length === 0 && !onShowDecidedChange && !showStatus) return null
+  if (
+    ensembles.length === 0 &&
+    sections.length === 0 &&
+    !onShowDecidedChange &&
+    !showStatus
+  ) {
+    return null
+  }
 
   return (
     <div
@@ -60,6 +71,25 @@ const ConflictFilterBar = ({
             {ensembles.map(ensemble => (
               <option key={ensemble} value={ensemble}>
                 {ensemble}
+              </option>
+            ))}
+          </Select>
+        </label>
+      )}
+
+      {sections.length > 0 && (
+        <label className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+          <span className="text-label uppercase text-secondary">Section</span>
+          <Select
+            controlSize="sm"
+            className="w-full sm:w-auto"
+            value={filters.section}
+            onChange={event => onChange({ ...filters, section: event.target.value })}
+          >
+            <option value="">All sections</option>
+            {sections.map(section => (
+              <option key={section} value={section}>
+                {section}
               </option>
             ))}
           </Select>
