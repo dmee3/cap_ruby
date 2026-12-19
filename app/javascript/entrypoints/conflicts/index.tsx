@@ -10,6 +10,10 @@ const mount = document.getElementById('conflicts')
 if (mount) {
   const basePath = mount.dataset.basePath ?? '/admin/conflicts'
   const ensembles: string[] = JSON.parse(mount.dataset.ensembles || '[]')
+  const sections: string[] = JSON.parse(mount.dataset.sections || '[]')
 
-  ReactDOM.render(<ConflictTriage basePath={basePath} ensembles={ensembles} />, mount)
+  ReactDOM.render(
+    <ConflictTriage basePath={basePath} ensembles={ensembles} sections={sections} />,
+    mount
+  )
 }

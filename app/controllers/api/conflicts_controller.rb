@@ -104,7 +104,8 @@ module Api
       scope = apply_range(scope)
       scope = apply_when(scope)
       scope = apply_status(scope)
-      apply_ensemble(scope)
+      scope = apply_ensemble(scope)
+      apply_section(scope)
     end
 
     # A conflict belongs in a window when it overlaps it, not when it sits
@@ -131,15 +132,23 @@ module Api
       scope.joins(:conflict_status).where(conflict_statuses: { name: status })
     end
 
-    # Ensemble lives on seasons_users, so it has to be filtered per season.
+    # Ensemble and section live on seasons_users, so they have to be filtered per season.
     def apply_ensemble(scope)
       ensemble = params[:ensemble]
       return scope if ensemble.blank? || ensemble == 'All'
 
-      ids = User.joins(:seasons_users)
-                .where(seasons_users: { season_id: season_id, ensemble: ensemble })
-                .select(:id)
-      scope.where(user_id: ids)
+      scope.where(user_id: season_user_ids(ensemble: ensemble))
+    end
+
+    def apply_section(scope)
+      section = params[:section]
+      return scope if section.blank?
+
+      scope.where(user_id: season_user_ids(section: section))
+    end
+
+    def season_user_ids(attributes)
+      SeasonsUser.where(season_id: season_id, **attributes).select(:user_id)
     end
 
     # unscope(:order): Postgres refuses to ORDER BY a column that isn't grouped,

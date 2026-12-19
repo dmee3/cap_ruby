@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import '@fullcalendar/react/dist/vdom' // solves problem with Vite
 import FullCalendar from '@fullcalendar/react' // must go before plugins
 import dayGridPlugin from '@fullcalendar/daygrid'
@@ -53,6 +53,9 @@ const ConflictCalendarView = ({
   showDecided,
 }: ConflictCalendarViewProps) => {
   const [selected, setSelected] = useState<ConflictPopoverData | null>(null)
+  // FullCalendar unmounts while loading, on an error and when nothing matches,
+  // so where it was has to live out here for the next mount to pick up.
+  const position = useRef<{ date: Date; view: string } | null>(null)
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 900
 
   const visible = useMemo(
@@ -148,7 +151,11 @@ const ConflictCalendarView = ({
                 ? { start: 'title', center: '', end: 'prev,today,next' }
                 : { start: 'title', center: '', end: 'dayGridMonth,listWeek prev,today,next' }
             }
-            initialView={isMobile ? 'listWeek' : 'dayGridMonth'}
+            initialDate={position.current?.date}
+            initialView={position.current?.view ?? (isMobile ? 'listWeek' : 'dayGridMonth')}
+            datesSet={({ view }) => {
+              position.current = { date: view.calendar.getDate(), view: view.type }
+            }}
             plugins={[dayGridPlugin, listPlugin]}
             themeSystem="standard"
             height="auto"

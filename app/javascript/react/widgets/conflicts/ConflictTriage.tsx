@@ -16,6 +16,7 @@ type ConflictTriageProps = {
    * differed between the two entrypoints this replaces. */
   basePath: string
   ensembles?: string[]
+  sections?: string[]
 }
 
 type ViewOption = 'queue' | 'calendar'
@@ -43,7 +44,7 @@ const readStoredView = (): ViewOption => {
   }
 }
 
-const ConflictTriage = ({ basePath, ensembles = [] }: ConflictTriageProps) => {
+const ConflictTriage = ({ basePath, ensembles = [], sections = [] }: ConflictTriageProps) => {
   const [groups, setGroups] = useState<TriageGroup[]>([])
   const [conflicts, setConflicts] = useState<CalendarConflict[]>([])
   const [statuses, setStatuses] = useState<StatusOption[]>([])
@@ -67,6 +68,9 @@ const ConflictTriage = ({ basePath, ensembles = [] }: ConflictTriageProps) => {
     if (view === 'queue') {
       if (queueStatus !== 'All') params.set('status', queueStatus)
       params.set('when', 'upcoming')
+    } else if (filters.section) {
+      // The queue has no section control, so it mustn't be narrowed by one.
+      params.set('section', filters.section)
     }
     if (filters.ensemble) params.set('ensemble', filters.ensemble)
     return params.toString()
@@ -319,6 +323,7 @@ const ConflictTriage = ({ basePath, ensembles = [] }: ConflictTriageProps) => {
           filters={filters}
           onChange={setFilters}
           ensembles={ensembles}
+          sections={sections}
           showDecided={showDecided}
           onShowDecidedChange={setShowDecided}
         />

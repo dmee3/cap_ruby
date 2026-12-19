@@ -31,6 +31,15 @@ RSpec.describe 'Conflict triage screens', type: :request do
 
       expect(response.body).to include('Battery')
     end
+
+    it 'passes the season sections for the filter' do
+      member = create(:user)
+      create(:seasons_user, user: member, season: season, role: 'member', section: 'Cymbals')
+
+      get '/admin/conflicts'
+
+      expect(response.body).to include('Cymbals')
+    end
   end
 
   describe 'GET /coordinators/conflicts' do

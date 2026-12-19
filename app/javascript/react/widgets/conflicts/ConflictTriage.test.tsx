@@ -230,6 +230,68 @@ describe('ConflictTriage', () => {
     })
   })
 
+  it('narrows the calendar by section, alongside the ensemble', async () => {
+    const calls = stubFetch()
+    render(<ConflictTriage basePath="/admin/conflicts" ensembles={['CC2']} sections={['Snare']} />)
+    await screen.findByText('Marcus Webb')
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Calendar' }))
+    await userEvent.selectOptions(await screen.findByLabelText('Ensemble'), 'CC2')
+    await userEvent.selectOptions(screen.getByLabelText('Section'), 'Snare')
+
+    await waitFor(() => {
+      const gets = calls.filter(call => call.method === 'GET' && call.url.startsWith('/api/conflicts?'))
+      const last = gets[gets.length - 1].url
+      expect(last).toContain('ensemble=CC2')
+      expect(last).toContain('section=Snare')
+    })
+  })
+
+  it('stays on the month being viewed when a filter changes', async () => {
+    const calls = stubFetch()
+    render(<ConflictTriage basePath="/admin/conflicts" sections={['Snare']} />)
+    await screen.findByText('Marcus Webb')
+    await userEvent.click(screen.getByRole('radio', { name: 'Calendar' }))
+    await findCalendarEvent()
+
+    const month = () => document.querySelector('.fc-toolbar-title')?.textContent
+    const thisMonth = month()
+    await userEvent.click(document.querySelector('.fc-next-button') as HTMLElement)
+    const nextMonth = month()
+    expect(nextMonth).not.toBe(thisMonth)
+
+    await userEvent.selectOptions(screen.getByLabelText('Section'), 'Snare')
+
+    await waitFor(() => {
+      expect(calls.some(call => call.url.includes('section=Snare'))).toBe(true)
+      expect(month()).toBe(nextMonth)
+    })
+  })
+
+  // The queue has no section control, so a section left on there would hide
+  // rows with nothing on screen to say why.
+  it('leaves the section filter behind on the calendar', async () => {
+    const calls = stubFetch()
+    render(<ConflictTriage basePath="/admin/conflicts" sections={['Snare']} />)
+    await screen.findByText('Marcus Webb')
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Calendar' }))
+    await userEvent.selectOptions(await screen.findByLabelText('Section'), 'Snare')
+    await waitFor(() => {
+      expect(calls.some(call => call.url.includes('section=Snare'))).toBe(true)
+    })
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Queue' }))
+
+    await waitFor(() => {
+      const gets = calls.filter(call => call.method === 'GET' && call.url.startsWith('/api/conflicts?'))
+      const last = gets[gets.length - 1].url
+      expect(last).toContain('status=Pending')
+      expect(last).not.toContain('section=')
+    })
+    expect(screen.queryByLabelText('Section')).not.toBeInTheDocument()
+  })
+
   it('filters the queue to another status, still upcoming only', async () => {
     const calls = stubFetch()
     render(<ConflictTriage basePath="/admin/conflicts" />)
