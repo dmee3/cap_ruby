@@ -167,12 +167,12 @@ RSpec.describe 'Api::Conflicts', type: :request do
 
     describe 'the section filter' do
       let(:snare_member) { member_in(season, ensemble: 'World', section: 'Snare') }
-      let(:bass_member) { member_in(season, ensemble: 'World', section: 'Bass') }
-      let(:other_snare_member) { member_in(season, ensemble: 'CC2', section: 'Snare') }
+      let(:bass_member) { member_in(season, ensemble: 'CC2', section: 'Bass') }
+      let(:metals_member) { member_in(season, ensemble: 'World', section: 'Metals') }
 
       let!(:snare_conflict) { upcoming_conflict_for(snare_member) }
       let!(:bass_conflict) { upcoming_conflict_for(bass_member) }
-      let!(:other_snare_conflict) { upcoming_conflict_for(other_snare_member) }
+      let!(:metals_conflict) { upcoming_conflict_for(metals_member) }
 
       before { sign_in_as_admin(season: season) }
 
@@ -184,25 +184,25 @@ RSpec.describe 'Api::Conflicts', type: :request do
         json_body['conflicts'].map { |event| event['id'] }
       end
 
-      it 'scopes to one section across ensembles' do
-        get '/api/conflicts', params: { section: 'Snare' }
+      it 'takes in every instrument in the group, across ensembles' do
+        get '/api/conflicts', params: { section: 'Battery' }
 
-        expect(calendar_ids).to contain_exactly(snare_conflict.id, other_snare_conflict.id)
+        expect(calendar_ids).to contain_exactly(snare_conflict.id, bass_conflict.id)
       end
 
       it 'combines with the ensemble filter' do
-        get '/api/conflicts', params: { ensemble: 'World', section: 'Snare' }
+        get '/api/conflicts', params: { ensemble: 'World', section: 'Battery' }
 
         expect(calendar_ids).to contain_exactly(snare_conflict.id)
       end
 
       it 'goes by the section held this season, not an earlier one' do
         last_season = create(:season, year: season.year.to_i - 1)
-        create(:seasons_user, user: bass_member, season: last_season, role: 'member', section: 'Snare')
+        create(:seasons_user, user: metals_member, season: last_season, role: 'member', section: 'Snare')
 
-        get '/api/conflicts', params: { section: 'Snare' }
+        get '/api/conflicts', params: { section: 'Battery' }
 
-        expect(calendar_ids).not_to include(bass_conflict.id)
+        expect(calendar_ids).not_to include(metals_conflict.id)
       end
     end
 

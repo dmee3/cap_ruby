@@ -19,7 +19,7 @@ const meta = {
   args: {
     basePath: '/coordinators/conflicts',
     ensembles: ['World', 'Open'],
-    sections: ['Bass', 'Cymbals', 'Front Ensemble', 'Snare', 'Tenors'],
+    sections: ['Battery', 'Front', 'Visual'],
   },
   parameters: { msw: { handlers: conflictHandlers() } },
 } satisfies Meta<typeof ConflictTriage>
