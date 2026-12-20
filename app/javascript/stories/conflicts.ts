@@ -24,9 +24,14 @@ const nowLocal = at(0, new Date().getHours(), new Date().getMinutes())
 
 const status = (name: string) => conflictStatuses.find((s) => s.name === name) ?? conflictStatuses[0]
 
+const sectionGroups: Record<string, string[]> = {
+  Battery: ['Snare', 'Tenors', 'Bass', 'Cymbals'],
+  Front: ['Metals'],
+}
+
 export const calendarConflicts: CalendarConflict[] = [
   { id: 11, title: 'Marcus Webb', ensemble: 'World', section: 'Snare', start: at(-8, 18, 30), end: at(-8, 21, 30), reason: 'Closing shift.', status: status('Approved') },
-  { id: 12, title: 'Priya Natarajan', ensemble: 'World', section: 'Front Ensemble', start: at(-7, 9), end: at(-7, 17), reason: 'Sister’s wedding.', status: status('Denied') },
+  { id: 12, title: 'Priya Natarajan', ensemble: 'World', section: 'Metals', start: at(-7, 9), end: at(-7, 17), reason: 'Sister’s wedding.', status: status('Denied') },
   { id: 13, title: 'Jordan Ellis', ensemble: 'Open', section: 'Bass', start: at(2, 9), end: at(2, 17), reason: 'College visit.', status: status('Pending') },
   { id: 14, title: 'Sam Okafor', ensemble: 'Open', section: 'Tenors', start: at(3, 9), end: at(3, 12), reason: 'Exam.', status: status('Approved') },
   { id: 15, title: 'Riley Chen', ensemble: 'World', section: 'Cymbals', start: at(6, 18, 30), end: at(6, 21, 30), reason: 'Family trip.', status: status('Pending') },
@@ -85,7 +90,7 @@ export const conflictHandlers = (seed: CalendarConflict[] = calendarConflicts) =
         (c) =>
           (!wanted || c.status.name === wanted) &&
           (!ensemble || c.ensemble === ensemble) &&
-          (!section || c.section === section) &&
+          (!section || (sectionGroups[section] ?? [section]).includes(c.section ?? '')) &&
           (!upcoming || c.end >= nowLocal)
       )
       return HttpResponse.json({

@@ -232,24 +232,24 @@ describe('ConflictTriage', () => {
 
   it('narrows the calendar by section, alongside the ensemble', async () => {
     const calls = stubFetch()
-    render(<ConflictTriage basePath="/admin/conflicts" ensembles={['CC2']} sections={['Snare']} />)
+    render(<ConflictTriage basePath="/admin/conflicts" ensembles={['CC2']} sections={['Battery']} />)
     await screen.findByText('Marcus Webb')
 
     await userEvent.click(screen.getByRole('radio', { name: 'Calendar' }))
     await userEvent.selectOptions(await screen.findByLabelText('Ensemble'), 'CC2')
-    await userEvent.selectOptions(screen.getByLabelText('Section'), 'Snare')
+    await userEvent.selectOptions(screen.getByLabelText('Section'), 'Battery')
 
     await waitFor(() => {
       const gets = calls.filter(call => call.method === 'GET' && call.url.startsWith('/api/conflicts?'))
       const last = gets[gets.length - 1].url
       expect(last).toContain('ensemble=CC2')
-      expect(last).toContain('section=Snare')
+      expect(last).toContain('section=Battery')
     })
   })
 
   it('stays on the month being viewed when a filter changes', async () => {
     const calls = stubFetch()
-    render(<ConflictTriage basePath="/admin/conflicts" sections={['Snare']} />)
+    render(<ConflictTriage basePath="/admin/conflicts" sections={['Battery']} />)
     await screen.findByText('Marcus Webb')
     await userEvent.click(screen.getByRole('radio', { name: 'Calendar' }))
     await findCalendarEvent()
@@ -260,10 +260,10 @@ describe('ConflictTriage', () => {
     const nextMonth = month()
     expect(nextMonth).not.toBe(thisMonth)
 
-    await userEvent.selectOptions(screen.getByLabelText('Section'), 'Snare')
+    await userEvent.selectOptions(screen.getByLabelText('Section'), 'Battery')
 
     await waitFor(() => {
-      expect(calls.some(call => call.url.includes('section=Snare'))).toBe(true)
+      expect(calls.some(call => call.url.includes('section=Battery'))).toBe(true)
       expect(month()).toBe(nextMonth)
     })
   })
@@ -272,13 +272,13 @@ describe('ConflictTriage', () => {
   // rows with nothing on screen to say why.
   it('leaves the section filter behind on the calendar', async () => {
     const calls = stubFetch()
-    render(<ConflictTriage basePath="/admin/conflicts" sections={['Snare']} />)
+    render(<ConflictTriage basePath="/admin/conflicts" sections={['Battery']} />)
     await screen.findByText('Marcus Webb')
 
     await userEvent.click(screen.getByRole('radio', { name: 'Calendar' }))
-    await userEvent.selectOptions(await screen.findByLabelText('Section'), 'Snare')
+    await userEvent.selectOptions(await screen.findByLabelText('Section'), 'Battery')
     await waitFor(() => {
-      expect(calls.some(call => call.url.includes('section=Snare'))).toBe(true)
+      expect(calls.some(call => call.url.includes('section=Battery'))).toBe(true)
     })
 
     await userEvent.click(screen.getByRole('radio', { name: 'Queue' }))

@@ -8,7 +8,7 @@ module Admin
   # which are the expensive part to re-enter. The old form fetched itself from
   # the API after mount, so a validation failure always came back blank.
   class UserFormPresenter
-    SECTIONS = %w[Snare Tenors Bass Cymbals Woods Metals Electronics Auxiliary Visual].freeze
+    SECTIONS = SeasonsUser::SECTIONS_BY_GROUP.values.flatten.freeze
 
     def self.call(user, current_season)
       new(user, current_season).call

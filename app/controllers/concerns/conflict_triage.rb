@@ -15,8 +15,12 @@ module ConflictTriage
   end
 
   def index
-    @ensembles = season_values_for(:ensemble)
-    @sections = season_values_for(:section)
+    @ensembles = SeasonsUser.where(season_id: current_season['id'])
+                            .where.not(ensemble: [nil, ''])
+                            .distinct
+                            .pluck(:ensemble)
+                            .sort
+    @sections = SeasonsUser::SECTIONS_BY_GROUP.keys
     render('conflicts/index')
   end
 
@@ -77,14 +81,6 @@ module ConflictTriage
   end
 
   private
-
-  def season_values_for(column)
-    SeasonsUser.where(season_id: current_season['id'])
-               .where.not(column => [nil, ''])
-               .distinct
-               .pluck(column)
-               .sort
-  end
 
   def season_conflicts
     Conflict.for_season(current_season['id'])

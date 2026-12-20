@@ -141,10 +141,10 @@ module Api
     end
 
     def apply_section(scope)
-      section = params[:section]
-      return scope if section.blank?
+      sections = SeasonsUser::SECTIONS_BY_GROUP[params[:section]]
+      return scope unless sections
 
-      scope.where(user_id: season_user_ids(section: section))
+      scope.where(user_id: season_user_ids(section: sections))
     end
 
     def season_user_ids(attributes)
