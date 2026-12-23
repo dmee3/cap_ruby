@@ -87,11 +87,11 @@ RSpec.describe 'MCP list_dues', type: :request do
     add('Ahead', paid: 75_000)
     add('Done', paid: 110_000)
 
-    expect(dues['members']).to match([
-      include('name' => 'Ahead X', 'balance_cents' => 15_000,
-              'next_payment' => { 'date' => '2027-02-01', 'amount_cents' => 15_000 }),
-      include('name' => 'Done X', 'balance_cents' => 50_000, 'next_payment' => nil)
-    ])
+    ahead = include('name' => 'Ahead X', 'balance_cents' => 15_000,
+                    'next_payment' => { 'date' => '2027-02-01', 'amount_cents' => 15_000 })
+    done = include('name' => 'Done X', 'balance_cents' => 50_000, 'next_payment' => nil)
+
+    expect(dues['members']).to match([ahead, done])
   end
 
   it 'leaves the season total empty for someone with no schedule, rather than calling them current' do
