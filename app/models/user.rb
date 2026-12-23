@@ -201,6 +201,11 @@ class User < ApplicationRecord
     seasons_users.select { |su| %w[admin coordinator].include?(su.role) }.map(&:season_id)
   end
 
+  # The seasons this person is an admin of, for what only admins may read.
+  def admin_season_ids
+    seasons_users.select { |su| su.role == 'admin' }.map(&:season_id)
+  end
+
   def quartermaster?
     inventory_access
   end

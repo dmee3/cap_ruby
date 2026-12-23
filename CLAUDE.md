@@ -292,6 +292,10 @@ model provider gets to see:
 
 Setup for both is in README.md.
 
+The connector's `list_fundraiser_progress` has no token API twin. It's built on `AgentFundraiser` and
+limited to `User#admin_season_ids` (`server_context[:admin_season_ids]`): coordinators don't see the
+fundraiser in the app either.
+
 ### Public/Unauthenticated Access
 
 **Calendar Fundraiser Donations** (`calendars_controller.rb`):

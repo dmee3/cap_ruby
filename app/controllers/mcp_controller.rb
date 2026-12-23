@@ -30,7 +30,9 @@ class McpController < ActionController::API
   # Checked on every call rather than only at sign-in, so taking away someone's
   # role, or deleting them, cuts Claude off straight away.
   def require_conflict_access!
-    @season_ids = User.find_by(id: doorkeeper_token.resource_owner_id)&.conflict_season_ids
+    user = User.find_by(id: doorkeeper_token.resource_owner_id)
+    @season_ids = user&.conflict_season_ids
+    @admin_season_ids = user&.admin_season_ids
     return if @season_ids.present?
 
     render(json: { error: 'Only admins and coordinators can use this.' }, status: :forbidden)
@@ -54,9 +56,9 @@ class McpController < ActionController::API
       name: 'cap-city-percussion',
       title: 'Cap City Percussion',
       version: '1.0.0',
-      tools: [McpTools::ListAbsences, McpTools::ListRoster],
+      tools: [McpTools::ListAbsences, McpTools::ListRoster, McpTools::ListFundraiserProgress],
       capabilities: { tools: {} },
-      server_context: { season_ids: @season_ids },
+      server_context: { season_ids: @season_ids, admin_season_ids: @admin_season_ids },
       # The library turns a crash into a JSON-RPC error and otherwise says nothing.
       configuration: MCP::Configuration.new(exception_reporter: ->(error, _context) { Rollbar.error(error) })
     )

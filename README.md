@@ -195,16 +195,20 @@ app. To cut off access altogether, delete `AGENT_API_TOKEN` in the dashboard.
 ## Claude connector
 
 The app is also an [MCP](https://modelcontextprotocol.io) server, so Claude can look things up in a
-chat. Nothing it offers can change anything. Its tools return the same fields as the agent API above,
-and each can be narrowed to one ensemble:
+chat. Nothing it offers can change anything. Each tool can be narrowed to one ensemble, and the first
+two return the same fields as the agent API above:
 
 - `list_absences`: conflicts and events in a date range (at most 14 days per call), plus the seasons
   the results cover
 - `list_roster`: the members of one season
+- `list_fundraiser_progress`: each member's calendar fundraiser progress for one season (dates
+  sponsored out of 31, dollars raised, finished or not) and whether the fundraiser is switched on.
+  Never who donated. Only for seasons the person is an admin of
 
 It doesn't use `AGENT_API_TOKEN`. People sign in with their own Cap City account instead, over OAuth.
-Only admins and coordinators can connect, and Claude sees only the seasons they hold that role in. The
-role is checked on every call, so removing it, or deleting the account, cuts Claude off immediately.
+Only admins and coordinators can connect, and Claude sees only the seasons they hold that role in, or
+only those they're an admin of for the fundraiser. The role is checked on every call, so removing it, or
+deleting the account, cuts Claude off immediately.
 
 ### Connecting
 
