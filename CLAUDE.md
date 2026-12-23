@@ -291,6 +291,11 @@ model provider gets to see:
   coordinators sign in through OAuth (Doorkeeper), limited to the seasons they hold that role in.
   It also has `list_staff`, on `AgentStaff`, which the token API doesn't offer
 
+`/mcp` also has `list_dues`, built on `AgentDues`, with no token API counterpart. It sends member payment
+standing to a model provider, so it is admin-only (`User#admin_season_ids`, not `conflict_season_ids`)
+and needs the optional `dues:read` OAuth scope, which the consent screen offers only to admins. Totals
+only: never individual payments, payment types, notes or Stripe ids.
+
 Setup for both is in README.md.
 
 ### Public/Unauthenticated Access
