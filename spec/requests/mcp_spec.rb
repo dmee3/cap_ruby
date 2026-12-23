@@ -66,7 +66,7 @@ RSpec.describe 'MCP server', type: :request do
       tools = mcp_request('tools/list', token: token)['result']['tools']
 
       expect(tools.map { |tool| tool['name'] })
-        .to contain_exactly('list_absences', 'list_roster', 'list_fundraiser_progress')
+        .to contain_exactly('list_absences', 'list_roster', 'list_dues', 'list_fundraiser_progress')
       expect(tools.map { |tool| tool['annotations'] })
         .to all(include('readOnlyHint' => true, 'destructiveHint' => false))
     end

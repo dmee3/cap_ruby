@@ -7,13 +7,22 @@ Doorkeeper.configure do
   base_controller 'ApplicationController'
 
   # Also runs on the consent form's POST, so it's the one gate on who can connect.
+  # It refuses dues to anyone who isn't an admin: the form never asks them, and a
+  # hand-made request for it would start working the day they became one.
   resource_owner_authenticator do
     authenticate_user!
-    render(:not_allowed, status: :forbidden) if current_user.conflict_season_ids.empty?
+    if current_user.conflict_season_ids.empty?
+      render(:not_allowed, status: :forbidden)
+    elsif request.post? && current_user.admin_season_ids.empty? &&
+          Doorkeeper::OAuth::Scopes.from_string(params[:scope].to_s).exists?('dues:read')
+      head(:forbidden)
+    end
     current_user
   end
 
   default_scopes :'conflicts:read'
+  # Optional, so a sign-in approved before Claude could see dues still can't.
+  optional_scopes :'dues:read'
   enforce_configured_scopes
 
   grant_flows %w[authorization_code]
