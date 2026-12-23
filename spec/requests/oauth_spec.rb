@@ -20,7 +20,9 @@ RSpec.describe 'OAuth for the Claude connector', type: :request do
 
       get metadata_url
       resource = response.parsed_body
-      expect(resource).to include('resource' => 'http://www.example.com/mcp', 'scopes_supported' => ['conflicts:read'])
+      expect(resource).to include(
+        'resource' => 'http://www.example.com/mcp', 'scopes_supported' => %w[conflicts:read dues:read]
+      )
 
       get "#{resource['authorization_servers'].first}/.well-known/oauth-authorization-server"
       expect(response.parsed_body).to include(
