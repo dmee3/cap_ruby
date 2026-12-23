@@ -54,7 +54,7 @@ class McpController < ActionController::API
       name: 'cap-city-percussion',
       title: 'Cap City Percussion',
       version: '1.0.0',
-      tools: [McpTools::ListAbsences, McpTools::ListRoster],
+      tools: [McpTools::ListAbsences, McpTools::ListRoster, McpTools::ListEvents],
       capabilities: { tools: {} },
       server_context: { season_ids: @season_ids },
       # The library turns a crash into a JSON-RPC error and otherwise says nothing.

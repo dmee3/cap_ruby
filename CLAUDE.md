@@ -284,11 +284,12 @@ The `PRODUCT_NAMES` constants in the model classes are fallbacks only.
 
 ### AI Agent Access (read-only)
 
-Two ways in, both built on `AgentConflicts` and `AgentRoster` (`app/services/`), which decide what a
-model provider gets to see:
+Two ways in, built on `AgentConflicts`, `AgentRoster` and `AgentEvents` (`app/services/`), which decide
+what a model provider gets to see:
 - `GET /api/agent/conflicts` and `/api/agent/roster`: bearer token from `AGENT_API_TOKEN`, every season
-- `/mcp` (`McpController`, tools in `app/services/mcp_tools/`): Claude's connector. Admins and
-  coordinators sign in through OAuth (Doorkeeper), limited to the seasons they hold that role in
+- `/mcp` (`McpController`, tools in `app/services/mcp_tools/`): Claude's connector, which also lists a
+  season's events (`AgentEvents`). Admins and coordinators sign in through OAuth (Doorkeeper), limited
+  to the seasons they hold that role in
 
 Setup for both is in README.md.
 

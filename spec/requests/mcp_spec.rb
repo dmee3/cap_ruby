@@ -65,7 +65,7 @@ RSpec.describe 'MCP server', type: :request do
     it 'offers only read-only tools' do
       tools = mcp_request('tools/list', token: token)['result']['tools']
 
-      expect(tools.map { |tool| tool['name'] }).to contain_exactly('list_absences', 'list_roster')
+      expect(tools.map { |tool| tool['name'] }).to contain_exactly('list_absences', 'list_roster', 'list_events')
       expect(tools.map { |tool| tool['annotations'] })
         .to all(include('readOnlyHint' => true, 'destructiveHint' => false))
     end
