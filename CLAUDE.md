@@ -288,7 +288,8 @@ Two ways in, both built on `AgentConflicts` and `AgentRoster` (`app/services/`),
 model provider gets to see:
 - `GET /api/agent/conflicts` and `/api/agent/roster`: bearer token from `AGENT_API_TOKEN`, every season
 - `/mcp` (`McpController`, tools in `app/services/mcp_tools/`): Claude's connector. Admins and
-  coordinators sign in through OAuth (Doorkeeper), limited to the seasons they hold that role in
+  coordinators sign in through OAuth (Doorkeeper), limited to the seasons they hold that role in.
+  It also has `list_staff`, on `AgentStaff`, which the token API doesn't offer
 
 Setup for both is in README.md.
 

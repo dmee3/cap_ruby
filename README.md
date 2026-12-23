@@ -201,6 +201,8 @@ and each can be narrowed to one ensemble:
 - `list_absences`: conflicts and events in a date range (at most 14 days per call), plus the seasons
   the results cover
 - `list_roster`: the members of one season
+- `list_staff`: the staff, coordinators and admins of one season, with their role. Only the connector
+  has this one; the agent API doesn't
 
 It doesn't use `AGENT_API_TOKEN`. People sign in with their own Cap City account instead, over OAuth.
 Only admins and coordinators can connect, and Claude sees only the seasons they hold that role in. The
