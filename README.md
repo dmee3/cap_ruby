@@ -195,16 +195,23 @@ app. To cut off access altogether, delete `AGENT_API_TOKEN` in the dashboard.
 ## Claude connector
 
 The app is also an [MCP](https://modelcontextprotocol.io) server, so Claude can look things up in a
-chat. Nothing it offers can change anything. Its tools return the same fields as the agent API above,
-and each can be narrowed to one ensemble:
+chat. Nothing it offers can change anything. Each tool can be narrowed to one ensemble, and the first two
+return the same fields as the agent API above:
 
 - `list_absences`: conflicts and events in a date range (at most 14 days per call), plus the seasons
   the results cover
 - `list_roster`: the members of one season
+- `list_dues`: where each member of one season stands on dues today (due so far, paid, balance, season
+  total and next payment, in cents), optionally only those behind. Admins only, and only for the seasons
+  they're an admin of. It has no agent API counterpart, and never returns individual payments
 
 It doesn't use `AGENT_API_TOKEN`. People sign in with their own Cap City account instead, over OAuth.
 Only admins and coordinators can connect, and Claude sees only the seasons they hold that role in. The
 role is checked on every call, so removing it, or deleting the account, cuts Claude off immediately.
+
+Dues need a second OAuth scope, `dues:read`, which the consent screen offers only to admins. A connection
+approved without it, including every one made before `list_dues` existed, can't read dues; the tool
+says to reconnect. Removing the connector and adding it again asks afresh.
 
 ### Connecting
 
