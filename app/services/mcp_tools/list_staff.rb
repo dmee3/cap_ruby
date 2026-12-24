@@ -6,8 +6,10 @@ module McpTools
     title 'List staff'
     description <<~TEXT.squish
       Lists the staff of Cap City Percussion for one season: everyone whose role that season is staff, coordinator
-      or admin, each with a name, role, ensemble and section. Ensemble and section are often blank for staff. An
-      ensemble filter leaves out staff with no ensemble, so leave it off to see everyone. Marching members and
+      or admin, each with a name, role, ensemble and section. Staff are usually not tied to an ensemble or section
+      on the site, so expect both to be blank, and don't read a blank as unassigned or missing. An ensemble filter
+      leaves out everyone with no ensemble and so usually returns nobody: leave it off, and don't use it to work out
+      who covers an ensemble. Marching members and
       anyone removed from the season are left out; list_roster lists the members. A season is named for the year it
       ends: 2027 runs from fall 2026 to spring 2027. Only seasons the connected person runs are available; asking
       for any other returns an error listing the ones that are.
@@ -19,7 +21,8 @@ module McpTools
         ensemble: {
           type: 'string',
           enum: SeasonsUser::ENSEMBLES,
-          description: 'Only staff assigned to this ensemble. Leave out for everyone, including staff with none.'
+          description: 'Only staff assigned to this ensemble. Most staff have none, so this usually returns ' \
+                       'nobody; leave it out.'
         }
       },
       required: %w[season],

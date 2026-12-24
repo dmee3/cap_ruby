@@ -204,8 +204,9 @@ return the same fields as the agent API above:
 - `list_dues`: where each member of one season stands on dues today (due so far, paid, balance, season
   total and next payment, in cents), optionally only those behind. Admins only, and only for the seasons
   they're an admin of. It has no agent API counterpart, and never returns individual payments
-- `list_staff`: the staff, coordinators and admins of one season, with their role. Only the connector
-  has this one; the agent API doesn't
+- `list_staff`: the staff, coordinators and admins of one season, with their role. Staff usually have
+  no ensemble or section on the site, so those fields are mostly blank and the ensemble filter mostly
+  returns nobody. Only the connector has this one; the agent API doesn't
 - `list_fundraiser_progress`: each member's calendar fundraiser progress for one season (dates
   sponsored out of 31, dollars raised, finished or not) and whether the fundraiser is switched on.
   Never who donated. Only for seasons the person is an admin of
