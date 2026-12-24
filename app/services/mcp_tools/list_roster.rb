@@ -6,10 +6,10 @@ module McpTools
     title 'List roster'
     description <<~TEXT.squish
       Lists the members of Cap City Percussion for one season, each with a name, ensemble and section. Only
-      marching members: staff, coordinators, admins and anyone removed from the season are left out, though
-      list_absences can include staff. A season is named for the year it ends: 2027 runs from fall 2026 to spring
-      2027. Only seasons the connected person runs are available; asking for any other returns an error listing
-      the ones that are.
+      marching members: staff, coordinators, admins and anyone removed from the season are left out. list_staff
+      lists the staff, and list_absences can include them. A season is named for the year it ends: 2027 runs from
+      fall 2026 to spring 2027. Only seasons the connected person runs are available; asking for any other returns
+      an error listing the ones that are.
     TEXT
 
     input_schema(
