@@ -55,7 +55,10 @@ class McpController < ActionController::API
       name: 'cap-city-percussion',
       title: 'Cap City Percussion',
       version: '1.0.0',
-      tools: [McpTools::ListAbsences, McpTools::ListRoster, McpTools::ListDues, McpTools::ListStaff],
+      tools: [
+        McpTools::ListAbsences, McpTools::ListRoster, McpTools::ListDues, McpTools::ListStaff,
+        McpTools::ListFundraiserProgress
+      ],
       capabilities: { tools: {} },
       server_context: {
         season_ids: @season_ids,

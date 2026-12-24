@@ -201,8 +201,8 @@ class User < ApplicationRecord
     seasons_users.select { |su| %w[admin coordinator].include?(su.role) }.map(&:season_id)
   end
 
-  # The seasons whose dues this person may read. Coordinators run conflicts but
-  # never see payments, so this is narrower than conflict_season_ids.
+  # The seasons whose dues and fundraiser figures this person may read. Coordinators
+  # run conflicts but never see money, so this is narrower than conflict_season_ids.
   def admin_season_ids
     seasons_users.select { |su| su.role == 'admin' }.map(&:season_id)
   end

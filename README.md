@@ -207,10 +207,14 @@ return the same fields as the agent API above:
 - `list_staff`: the staff, coordinators and admins of one season, with their role. Staff usually have
   no ensemble or section on the site, so those fields are mostly blank and the ensemble filter mostly
   returns nobody. Only the connector has this one; the agent API doesn't
+- `list_fundraiser_progress`: each member's calendar fundraiser progress for one season (dates
+  sponsored out of 31, dollars raised, finished or not) and whether the fundraiser is switched on.
+  Never who donated. Only for seasons the person is an admin of
 
 It doesn't use `AGENT_API_TOKEN`. People sign in with their own Cap City account instead, over OAuth.
-Only admins and coordinators can connect, and Claude sees only the seasons they hold that role in. The
-role is checked on every call, so removing it, or deleting the account, cuts Claude off immediately.
+Only admins and coordinators can connect, and Claude sees only the seasons they hold that role in, or
+only those they're an admin of for the fundraiser. The role is checked on every call, so removing it, or
+deleting the account, cuts Claude off immediately.
 
 Dues need a second OAuth scope, `dues:read`, which the consent screen offers only to admins. A connection
 approved without it, including every one made before `list_dues` existed, can't read dues; the tool
