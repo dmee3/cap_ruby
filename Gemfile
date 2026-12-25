@@ -26,7 +26,7 @@ gem 'jwt'
 gem 'mailgun-ruby', '~>1.2.5'
 gem 'mcp', '~> 1.14' # Read-only tools for Claude
 gem 'puma', '< 7'
-gem 'rails', '~> 7.2'
+gem 'rails', '~> 8.0.5', '>= 8.0.5.2'
 gem 'rollbar', '~> 3.6.0'
 gem 'sass-rails', '>= 6'
 gem 'select2-rails'
@@ -59,7 +59,7 @@ group :development, :test do
 end
 
 group :development do
-  gem 'annotate'
+  gem 'annotaterb'
   gem 'letter_opener'
   gem 'listen', '~> 3.3'
   gem 'spring'

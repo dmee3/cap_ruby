@@ -1,0 +1,8 @@
+---
+:position_in_class: before
+:position_in_test: before
+:position_in_fixture: before
+:position_in_factory: before
+:position_in_serializer: before
+:hide_limit_column_types: integer,bigint,boolean
+:hide_default_column_types: json,jsonb,hstore
