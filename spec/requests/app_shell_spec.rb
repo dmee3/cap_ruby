@@ -49,6 +49,19 @@ RSpec.describe 'App shell', type: :request do
     end
   end
 
+  describe 'document title' do
+    before { sign_in_as_admin(season: season) }
+
+    it 'escapes a name once, so an apostrophe reads as one in the tab' do
+      member = create(:user, first_name: 'Pat', last_name: "O'Brien")
+      create(:seasons_user, user: member, season: season, role: 'member')
+
+      get "/admin/users/#{member.id}"
+
+      expect(response.parsed_body.title).to eq("Pat O'Brien · Cap City Percussion")
+    end
+  end
+
   describe 'coordinator' do
     before { sign_in_as_coordinator(season: season) }
     include_examples 'renders the shell', '/coordinators'
