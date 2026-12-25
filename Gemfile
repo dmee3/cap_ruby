@@ -14,7 +14,7 @@ git_source(:github) do |repo_name|
 end
 
 gem 'acts_as_paranoid'
-gem 'bcrypt', '~> 3.1.7'
+gem 'bcrypt', '~> 3.1.22'
 gem 'bootsnap', require: false # Reduces boot times through caching; required in config/boot.rb
 gem 'chunky_png' # Calendar image processing
 gem 'devise', '~> 5.0', '>= 5.0.4'
@@ -25,7 +25,7 @@ gem 'jbuilder'
 gem 'jwt'
 gem 'mailgun-ruby', '~>1.2.5'
 gem 'mcp', '~> 1.14' # Read-only tools for Claude
-gem 'puma', '< 7'
+gem 'puma', '< 8'
 gem 'rails', '~> 8.0.5', '>= 8.0.5.2'
 gem 'rollbar', '~> 3.6.0'
 gem 'sass-rails', '>= 6'
