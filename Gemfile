@@ -25,7 +25,7 @@ gem 'jbuilder'
 gem 'jwt'
 gem 'mailgun-ruby', '~>1.2.5'
 gem 'mcp', '~> 1.14' # Read-only tools for Claude
-gem 'puma', '< 7'
+gem 'puma', '< 8'
 gem 'rails', '~> 7.2'
 gem 'rollbar', '~> 3.6.0'
 gem 'sass-rails', '>= 6'
