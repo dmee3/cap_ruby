@@ -17,7 +17,7 @@ gem 'acts_as_paranoid'
 gem 'bcrypt', '~> 3.1.7'
 gem 'bootsnap', require: false # Reduces boot times through caching; required in config/boot.rb
 gem 'chunky_png' # Calendar image processing
-gem 'devise'
+gem 'devise', '~> 5.0', '>= 5.0.4'
 gem 'doorkeeper', '~> 5.9' # OAuth for the MCP endpoint
 gem 'faraday' # Auditions Processor
 gem 'google-api-client' # Auditions Processor

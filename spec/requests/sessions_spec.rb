@@ -29,7 +29,7 @@ RSpec.describe 'Sessions', type: :request do
       post '/login', params: { user: { email: user.email, password: 'wrong-password' } }
       follow_redirect! while response.redirect?
 
-      expect(response.body).to include('Invalid Email or password')
+      expect(response.body).to include('Invalid email or password')
       expect(response.body).to include('auth-footer-strip--accented')
     end
   end
