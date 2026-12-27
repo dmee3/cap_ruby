@@ -245,14 +245,14 @@ describe('StockList', () => {
       expect(row.className).not.toContain('items-center')
     })
 
-    it('lines History up with the stepper rather than the whole expanded row', async () => {
+    it('lines Show up with the stepper rather than the whole expanded row', async () => {
       mockFetch(() => ok(payload()))
       render(<StockList />)
 
-      const history = await screen.findByRole('link', { name: 'History for Snare sticks' })
+      const show = await screen.findByRole('link', { name: 'Show Snare sticks' })
 
-      expect(history.className).toContain('h-[44px]')
-      expect(history.className).toContain('my-[-4px]')
+      expect(show.className).toContain('h-[44px]')
+      expect(show.className).toContain('my-[-4px]')
     })
   })
 })
