@@ -10,12 +10,7 @@ module Inventory
 
     def index
       @rules = EmailRule.includes(:user, :inventory_item).sort_by { |r| r.inventory_item.name.downcase }
-      watched_ids = @rules.map(&:inventory_item_id).uniq
-      @watched_item_count = watched_ids.length
-      @unwatched_count = Item.where.not(id: watched_ids).count
-      # The prompt names a real gap rather than a hypothetical one: something
-      # already at zero that nobody is being told about.
-      @unwatched_zero = Item.where.not(id: watched_ids).find_by(quantity: 0)
+      @watched_item_count = @rules.map(&:inventory_item_id).uniq.length
     end
 
     def new
@@ -57,7 +52,9 @@ module Inventory
       admins = User.with_role_for_season('admin', current_season['id'])
       coordinators = User.with_role_for_season('coordinator', current_season['id'])
       @users = (admins + coordinators).sort_by(&:full_name)
-      @categories = Category.includes(:items).all
+      @item_options = Category.includes(:items).sort_by { |c| c.name.to_s.downcase }.map do |category|
+        [category.name, category.items.sort_by { |i| i.name.to_s.downcase }.map { |i| [i.name, i.id] }]
+      end
     end
 
     def set_email_rule

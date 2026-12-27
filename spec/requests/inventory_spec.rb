@@ -379,7 +379,8 @@ RSpec.describe 'Inventory Access Control', type: :request do
 
       get '/inventory/email_rules'
 
-      expect(response.body).to include('is at or below')
+      sentence = Nokogiri::HTML(response.body).at_css('li:contains("Keyboard mallets")').text.squish
+      expect(sentence).to include('When Keyboard mallets is at or below 8, email')
       expect(response.body).not_to include('lt_eq')
     end
 
@@ -412,7 +413,21 @@ RSpec.describe 'Inventory Access Control', type: :request do
                                        'is above', 'is at or above')
     end
 
-    it 'pre-selects an item when the prompt names one' do
+    it 'lists items alphabetically within alphabetical categories, ignoring case' do
+      drums = Inventory::Category.create!(name: 'aaa drums')
+      ['Tenor heads', 'bass heads', 'Snare heads'].each do |name|
+        Inventory::Item.create!(name: name, quantity: 1, inventory_category_id: drums.id)
+      end
+      item
+
+      get '/inventory/email_rules/new'
+
+      groups = Nokogiri::HTML(response.body).css('#inventory_email_rule_inventory_item_id optgroup')
+      expect(groups.map { |g| g['label'] }).to eq(['aaa drums', category.name])
+      expect(groups.first.css('option').map(&:text)).to eq(['bass heads', 'Snare heads', 'Tenor heads'])
+    end
+
+    it 'pre-selects the item named in the link' do
       get "/inventory/email_rules/new?inventory_item_id=#{item.id}"
 
       expect(response.body).to match(/<option[^>]*selected[^>]*value="#{item.id}"[^>]*>Keyboard mallets/)

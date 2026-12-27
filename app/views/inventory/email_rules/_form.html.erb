@@ -20,9 +20,8 @@
       <span>When</span>
 
       <%= f.label :inventory_item_id, 'Item', class: 'sr-only' %>
-      <%= f.grouped_collection_select :inventory_item_id, @categories, :items, :name, :id, :name,
-                                      { include_blank: 'Pick an item' },
-                                      class: 'input-select h-8 w-auto py-0' %>
+      <%= f.select :inventory_item_id, @item_options, { include_blank: 'Pick an item' },
+                   class: 'input-select h-8 w-auto py-0' %>
 
       <%= f.label :operator, 'Condition', class: 'sr-only' %>
       <%= f.select :operator, operator_options, { include_blank: 'Pick a condition' },

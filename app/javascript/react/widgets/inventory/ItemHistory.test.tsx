@@ -55,6 +55,15 @@ describe('ItemHistory', () => {
     expect(screen.getByText(/No alert set/)).toBeInTheDocument()
   })
 
+  it('starts a new alert with this item already picked', () => {
+    render(<ItemHistory payload={payload()} />)
+
+    expect(screen.getByRole('link', { name: /Tell us when to warn you/ })).toHaveAttribute(
+      'href',
+      '/inventory/email_rules/new?inventory_item_id=1',
+    )
+  })
+
   // A quartermaster member sees the threshold but cannot reach that screen.
   it('withholds the alert links from someone who cannot manage them', () => {
     render(<ItemHistory payload={payload({ can_manage_alerts: false })} />)
