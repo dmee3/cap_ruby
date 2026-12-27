@@ -53,8 +53,8 @@ const ItemHistory = ({ payload }: { payload: ItemHistoryPayload }) => {
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <ItemName item={item} onRenamed={setName} />
-        <div className="flex gap-6">
-          <span className="flex flex-col">
+        <div className="flex gap-6 sm:ml-auto">
+          <span className="flex flex-col sm:items-end">
             <span className="text-label uppercase text-secondary">On hand</span>
             <span className="font-mono text-metric tabular-nums text-primary">{item.quantity}</span>
           </span>
