@@ -200,6 +200,8 @@ const StockList = () => {
   )
 }
 
+const newItemPath = (category: StockCategory) => `/inventory/categories/${category.id}/items/new`
+
 const CategoryCard = ({
   category,
   collapsed,
@@ -237,6 +239,16 @@ const CategoryCard = ({
               {lows} low
             </span>
           )}
+          {category.items.length > 0 && (
+            <Button
+              size="sm"
+              fullWidthBelow={false}
+              href={newItemPath(category)}
+              aria-label={`Add item to ${category.name}`}
+            >
+              Add item
+            </Button>
+          )}
           <Button
             variant="ghost"
             tone="accent"
@@ -257,12 +269,7 @@ const CategoryCard = ({
             body="Add carriers, stands, or whatever lives on this shelf."
             action={
               <div className="flex flex-wrap items-center justify-center gap-3">
-                <Button
-                  size="sm"
-                  onClick={() =>
-                    (window.location.href = `/inventory/categories/${category.id}/items/new`)
-                  }
-                >
+                <Button size="sm" href={newItemPath(category)}>
                   Add an item
                 </Button>
                 {/* Only offered while the category is empty, which is the only
