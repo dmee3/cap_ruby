@@ -49,16 +49,14 @@ const StockRow = ({ item, saving, canManageAlerts, onCommit }: StockRowProps) =>
         </span>
       </span>
 
-      {/* Rename, alerts, and delete land here as a row menu in a later phase;
-          keeping counting and destroying on separate surfaces. */}
       <a
         href={`/inventory/categories/${item.category_id}/items/${item.id}`}
-        aria-label={`History for ${item.name}`}
+        aria-label={`Show ${item.name}`}
         // 44px tall for the thumb, pulled up 4px so that box centres on the
         // stepper's 36px button line rather than on the whole expanded row.
         className="my-[-4px] inline-flex h-[44px] items-center rounded-sm px-2 text-body-sm text-accent-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2"
       >
-        History
+        Show
       </a>
 
       <QuantityStepper
@@ -68,7 +66,7 @@ const StockRow = ({ item, saving, canManageAlerts, onCommit }: StockRowProps) =>
         onCommit={(delta) => onCommit(item, delta)}
         // Save/Cancel is wider than the buttons. Beside the name the stepper is
         // pinned right, so it grows leftward (items-end) to keep -/+ in place,
-        // inside a fixed width so History, to its left, doesn't get pushed
+        // inside a fixed width so Show, to its left, doesn't get pushed
         // along too. Below md that doesn't fit, so it gets a line to itself
         // and grows rightward from a fixed left edge instead.
         className="basis-full md:w-48 md:basis-auto md:items-end"

@@ -2,10 +2,11 @@ import React, { useState } from 'react'
 import Button from '../../components/Button'
 import Card from '../../components/Card'
 import EmptyState from '../../components/EmptyState'
+import Field, { TextInput } from '../../components/Field'
 import AuditRow, { AuditEntry } from '../../components/AuditRow'
 import { operatorLabel } from '../../components/RuleSentence'
 import { historyDate } from '../../../utilities/history_dates'
-import { csrfHeaders } from '../../../utilities/api'
+import { csrfHeaders, jsonHeaders } from '../../../utilities/api'
 
 export type ItemHistoryPayload = {
   item: {
@@ -35,7 +36,9 @@ const toEntry = (row: ItemHistoryPayload['entries'][number]): AuditEntry => ({
 })
 
 const ItemHistory = ({ payload }: { payload: ItemHistoryPayload }) => {
-  const { item, alert, entries, can_manage_alerts: canManageAlerts } = payload
+  const { alert, entries, can_manage_alerts: canManageAlerts } = payload
+  const [name, setName] = useState(payload.item.name)
+  const item = { ...payload.item, name }
   const first = entries[entries.length - 1]
 
   return (
@@ -49,9 +52,9 @@ const ItemHistory = ({ payload }: { payload: ItemHistoryPayload }) => {
       </nav>
 
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="m-0 text-h1 text-primary">{item.name}</h1>
-        <div className="flex gap-6">
-          <span className="flex flex-col">
+        <ItemName item={item} onRenamed={setName} />
+        <div className="flex gap-6 sm:ml-auto">
+          <span className="flex flex-col sm:items-end">
             <span className="text-label uppercase text-secondary">On hand</span>
             <span className="font-mono text-metric tabular-nums text-primary">{item.quantity}</span>
           </span>
@@ -86,7 +89,7 @@ const ItemHistory = ({ payload }: { payload: ItemHistoryPayload }) => {
 
       <Card
         variant="list"
-        title="Every change"
+        title="History"
         count={
           entries.length === 0
             ? undefined
@@ -116,6 +119,98 @@ const ItemHistory = ({ payload }: { payload: ItemHistoryPayload }) => {
 
       <DeleteItem item={item} entryCount={entries.length} />
     </div>
+  )
+}
+
+const ItemName = ({
+  item,
+  onRenamed,
+}: {
+  item: ItemHistoryPayload['item']
+  onRenamed: (name: string) => void
+}) => {
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(item.name)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const open = () => {
+    setDraft(item.name)
+    setError(null)
+    setEditing(true)
+  }
+
+  const save = (e: React.FormEvent) => {
+    e.preventDefault()
+    const name = draft.trim()
+    if (name === item.name) {
+      setEditing(false)
+      return
+    }
+
+    setBusy(true)
+    setError(null)
+    fetch(`/api/inventory/categories/${item.category_id}/items/${item.id}`, {
+      method: 'PUT',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ item: { name } }),
+    })
+      .then(async (resp) => {
+        // Only a 422 explains itself; the endpoint's other errors talk about counts.
+        if (resp.status === 422) {
+          const body = await resp.json()
+          setError(body.errors[0])
+          return
+        }
+        if (!resp.ok) throw resp
+        onRenamed(name)
+        setEditing(false)
+      })
+      .catch(() => {
+        setError(`Couldn't rename ${item.name}. Try again, and tell an admin if it keeps failing.`)
+      })
+      .finally(() => setBusy(false))
+  }
+
+  if (!editing) {
+    return (
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+        <h1 className="m-0 text-h1 text-primary">{item.name}</h1>
+        <Button variant="link" className="min-h-[44px]" aria-label={`Rename ${item.name}`} onClick={open}>
+          Rename
+        </Button>
+      </div>
+    )
+  }
+
+  return (
+    <form onSubmit={save} className="flex min-w-0 max-w-[480px] flex-1 basis-[280px] flex-col gap-3">
+      <Field label="Item name" error={error}>
+        <TextInput
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && !busy) setEditing(false)
+          }}
+          disabled={busy}
+          autoFocus
+        />
+      </Field>
+      <div className="flex gap-3">
+        <Button type="submit" size="lg" fullWidthBelow={false} disabled={busy}>
+          {busy ? 'Saving…' : 'Save'}
+        </Button>
+        <Button
+          variant="secondary"
+          size="lg"
+          fullWidthBelow={false}
+          disabled={busy}
+          onClick={() => setEditing(false)}
+        >
+          Cancel
+        </Button>
+      </div>
+    </form>
   )
 }
 

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import ItemHistory, { ItemHistoryPayload } from './ItemHistory'
 
 const payload = (overrides: Partial<ItemHistoryPayload> = {}): ItemHistoryPayload => ({
@@ -72,6 +72,68 @@ describe('ItemHistory', () => {
     render(<ItemHistory payload={payload()} />)
 
     expect(screen.getByText(/started at 24 when Dana Reyes added it/)).toBeInTheDocument()
+  })
+
+  describe('renaming', () => {
+    const rename = async (to: string) => {
+      await userEvent.click(screen.getByRole('button', { name: 'Rename Snare sticks' }))
+      const input = screen.getByRole('textbox', { name: 'Item name' })
+      await userEvent.clear(input)
+      if (to) await userEvent.type(input, to)
+      await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    }
+
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    it('saves the new name and uses it across the page', async () => {
+      const fetchSpy = vi.fn(() => Promise.resolve({ ok: true, status: 200 } as Response))
+      vi.stubGlobal('fetch', fetchSpy)
+      render(<ItemHistory payload={payload()} />)
+
+      await rename('Marching sticks ')
+
+      expect(await screen.findByRole('heading', { name: 'Marching sticks' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Delete Marching sticks' })).toBeInTheDocument()
+
+      // No quantity: a rename mustn't write back a count that may have moved.
+      const [url, init] = fetchSpy.mock.calls[0] as unknown as [string, RequestInit]
+      expect(url).toBe('/api/inventory/categories/2/items/1')
+      expect(JSON.parse(init.body as string)).toEqual({ item: { name: 'Marching sticks' } })
+    })
+
+    it('keeps the form open with the reason when the name is refused', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(() =>
+          Promise.resolve({
+            ok: false,
+            status: 422,
+            json: () => Promise.resolve({ errors: ["Name can't be blank"] }),
+          } as Response),
+        ),
+      )
+      render(<ItemHistory payload={payload()} />)
+
+      await rename('')
+
+      expect(await screen.findByText("Name can't be blank")).toBeInTheDocument()
+      expect(screen.getByRole('textbox', { name: 'Item name' })).toBeInTheDocument()
+    })
+
+    it('cancels without saving', async () => {
+      const fetchSpy = vi.fn()
+      vi.stubGlobal('fetch', fetchSpy)
+      render(<ItemHistory payload={payload()} />)
+
+      await userEvent.click(screen.getByRole('button', { name: 'Rename Snare sticks' }))
+      await userEvent.type(screen.getByRole('textbox', { name: 'Item name' }), ' old')
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+      expect(fetchSpy).not.toHaveBeenCalled()
+      expect(screen.getByRole('heading', { name: 'Snare sticks' })).toBeInTheDocument()
+    })
   })
 
   // Counting and destroying are different jobs, so delete asks first and sits

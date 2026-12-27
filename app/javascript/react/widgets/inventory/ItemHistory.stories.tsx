@@ -31,6 +31,7 @@ const meta = {
     // there in Storybook, so the story shows the failure path instead.
     msw: {
       handlers: [
+        http.put('/api/inventory/categories/:categoryId/items/:id', () => HttpResponse.json({})),
         http.delete('/api/inventory/categories/:categoryId/items/:id', () => new HttpResponse(null, { status: 500 })),
       ],
     },
