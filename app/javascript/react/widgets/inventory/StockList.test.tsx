@@ -60,6 +60,16 @@ describe('StockList', () => {
     expect(screen.getByText('Snare sticks')).toBeInTheDocument()
   })
 
+  it('offers adding an item to a category that already has some', async () => {
+    mockFetch(() => ok(payload()))
+    render(<StockList />)
+
+    expect(await screen.findByRole('link', { name: 'Add item to Uniforms' })).toHaveAttribute(
+      'href',
+      '/inventory/categories/2/items/new',
+    )
+  })
+
   // Low is the item's own rule, printed where you act on it — not a universal
   // number the reader has to go look up.
   it('prints the threshold next to a low item', async () => {
