@@ -77,7 +77,7 @@ const ItemHistory = ({ payload }: { payload: ItemHistoryPayload }) => {
             No alert set.{' '}
             {canManageAlerts && (
               <a
-                href="/inventory/email_rules/new"
+                href={`/inventory/email_rules/new?inventory_item_id=${item.id}`}
                 className="text-accent-primary underline underline-offset-2"
               >
                 Tell us when to warn you

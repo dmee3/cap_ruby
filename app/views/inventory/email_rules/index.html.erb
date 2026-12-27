@@ -27,7 +27,7 @@
           <li class="flex flex-wrap items-center gap-3 border-b border-border-default px-4 py-3 last:border-b-0">
             <span class="min-w-0 flex-1 text-body text-primary">
               When <strong class="font-bold"><%= rule.inventory_item.name %></strong>
-              is <strong class="font-bold"><%= operator_label(rule.operator) %> <%= rule.threshold %></strong>,
+              <strong class="font-bold"><%= operator_label(rule.operator) %> <%= rule.threshold %></strong>,
               email <strong class="font-bold"><%= rule.user.full_name %></strong>.
             </span>
 
@@ -44,16 +44,4 @@
       </ul>
     <% end %>
   </div>
-
-  <% if @unwatched_zero.present? %>
-    <div class="card border-l-[3px] border-l-warning-fg">
-      <p class="m-0 text-body text-primary">
-        <strong class="font-bold"><%= @unwatched_zero.name %></strong> is at zero with no alert on it.
-        That is the gap alerts are for.
-      </p>
-      <%= link_to "Add one for #{@unwatched_zero.name}",
-                  new_inventory_email_rule_path(inventory_item_id: @unwatched_zero.id),
-                  class: 'btn-gray btn-md mt-3' %>
-    </div>
-  <% end %>
 </div>
